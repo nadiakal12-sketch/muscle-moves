@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Muscle Moves">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1114" media="(prefers-color-scheme: dark)">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="manifest" href="manifest.json">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>Muscle Moves</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
+<style>
+/* Layout: phone-first single column; slim sticky top bar (brand + where data is saved); fixed bottom tab bar
+   (Today · Calendar · Moves · Me); views swap by #hash. Day types are colour-coded like gym weight plates. */
+:root {
+  --bg: #F2F4F6; --surface: #FFFFFF; --ink: #13171C; --muted: #59636F; --line: #DCE1E6; --chip: #E7EBEF; --field: #F6F8FA;
+  --accent: #1D52D1; --accent-ink: #FFFFFF; --accent-soft: #E2E9FB;
+  --ok: #1E8A4C; --ok-ink: #FFFFFF; --ok-soft: #E1F3E8;
+  --stage: #1A1D21; --on-stage: #FFFFFF; --tag-bg: rgba(0,0,0,.58); --press-shadow: rgba(0,0,0,.14);
+  --t-chest: #D63F47; --t-back: #2C64D8; --t-legs: #E2AC00; --t-shoulders: #2A9A5E; --t-arms: #8255D8;
+  --t-abs: #E0721F; --t-glutes: #C43A8B; --t-full: #46525F; --t-on: #FFFFFF; --t-on-dark: #241B00;
+  --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1114; --surface: #171B20; --ink: #ECEFF3; --muted: #9AA4B0; --line: #2A3139; --chip: #232A32; --field: #1E242A;
+    --accent: #7096FF; --accent-ink: #0A1024; --accent-soft: #1B2643;
+    --ok: #3DBA72; --ok-ink: #04140A; --ok-soft: #12291C;
+    --stage: #08090B; --press-shadow: rgba(0,0,0,.5); --t-full: #7A8796;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1114; --surface: #171B20; --ink: #ECEFF3; --muted: #9AA4B0; --line: #2A3139; --chip: #232A32; --field: #1E242A;
+  --accent: #7096FF; --accent-ink: #0A1024; --accent-soft: #1B2643;
+  --ok: #3DBA72; --ok-ink: #04140A; --ok-soft: #12291C;
+  --stage: #08090B; --press-shadow: rgba(0,0,0,.5); --t-full: #7A8796;
+  color-scheme: dark;
+}
+
+html { -webkit-text-size-adjust: 100%; }
+body { background: var(--bg); color: var(--ink); font: 400 16px/1.5 var(--body); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.wrap { max-width: 760px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.ic { width: 20px; height: 20px; flex: none; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+button { font-family: var(--body); }
+
+/* Top bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+.barin { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
+.brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 700 21px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand svg { width: 24px; height: 24px; color: var(--accent); flex: none; }
+.sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.sync[data-mode="cloud"] i { background: var(--ok); }
+.sync[data-mode="local"] i { background: var(--t-legs); }
+
+/* Bottom tab bar */
+.tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line);
+  padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
+.tabbar-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; }
+.tb .ic { width: 24px; height: 24px; }
+.tb[aria-current="page"] { color: var(--accent); }
+
+/* Shared type */
+.main { padding-top: 14px; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.h1 { font: 700 clamp(32px, 8.5vw, 46px)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; margin: 0; }
+.h2 { font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; margin: 0 0 12px; }
+.lede { color: var(--muted); margin: 8px 0 0; max-width: 60ch; }
+.label { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.back { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; margin-left: -4px; }
+.intro { padding-block: 6px 16px; }
+.block { margin-top: 28px; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.stack { display: grid; gap: 12px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font: 600 16px var(--body); text-decoration: none; cursor: pointer; }
+.btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
+.btn.wide { width: 100%; }
+.btnrow { display: flex; flex-wrap: wrap; gap: 10px; }
+.linkbtn { background: none; border: 0; padding: 0; color: var(--accent); font: 600 16px var(--body); text-decoration: underline; cursor: pointer; }
+.empty { display: grid; gap: 12px; justify-items: start; padding: 20px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); }
+.empty p { margin: 0; }
+.foot { display: grid; gap: 8px; margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; }
+.foot p { margin: 0; max-width: 65ch; }
+.foot a { color: inherit; }
+
+/* Type pills (weight-plate colours) */
+.pill { display: inline-block; max-width: 100%; box-sizing: border-box; padding: 2px 8px; border-radius: 5px; background: var(--tc); color: var(--tf); font: 700 13px/1.3 var(--display); text-transform: uppercase; letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pill.missed { background: transparent; color: var(--muted); box-shadow: inset 0 0 0 1.5px var(--tc); }
+
+/* Segmented control */
+.seg { display: inline-flex; padding: 3px; border-radius: 999px; background: var(--chip); }
+.seg button { min-height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; color: var(--muted); font: 600 14px var(--body); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 2px var(--press-shadow); }
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; box-sizing: border-box; padding: 0 13px; border-radius: 999px; border: 0; background: var(--chip); color: var(--ink); font: 500 15px var(--body); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.chip .n { font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+.chip.on { background: var(--accent); color: var(--accent-ink); }
+span.chip { cursor: default; }
+.filter { display: grid; gap: 8px; margin: 18px 0 14px; }
+
+/* Today */
+.setup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; color: inherit; text-decoration: none; background: var(--accent-soft); border-color: transparent; margin-bottom: 14px; }
+.setup .ic { grid-row: 1 / span 3; grid-column: 2; color: var(--accent); }
+.setup-t { font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.today { display: grid; gap: 12px; border-top: 6px solid var(--tc, var(--line)); }
+.today-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.tname { font: 700 34px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0; }
+.mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.mini li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
+.mini a { color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.25; }
+.mini span { font-size: 13px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.donebadge { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; background: var(--ok-soft); color: var(--ink); font-weight: 600; }
+.donebadge .ic { color: var(--ok); }
+.strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.sd { display: grid; justify-items: center; gap: 3px; padding: 6px 2px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; min-width: 0; }
+.sd.now { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.sd .wd { font-size: 11px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+.sd .dn { font-weight: 600; font-variant-numeric: tabular-nums; }
+.sd .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--tc, transparent); box-shadow: inset 0 0 0 1.5px var(--tc, var(--line)); display: grid; place-items: center; color: var(--tf); }
+.sd .dot.hollow { background: transparent; }
+.sd .dot svg { width: 9px; height: 9px; }
+.stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.stat b { display: block; font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; margin-top: 4px; }
+
+/* Calendar */
+.cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 10px; }
+.cal-title { font: 700 24px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.navbtn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-wd { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-align: center; font-weight: 600; padding-bottom: 2px; }
+.cd { display: flex; flex-direction: column; justify-content: space-between; gap: 4px; min-height: 60px; min-width: 0; box-sizing: border-box; padding: 4px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line); color: var(--ink); text-decoration: none; }
+.cd.blank { visibility: hidden; }
+.cd.done { border-color: var(--ok); background: var(--ok-soft); }
+.cd-top { display: flex; align-items: center; justify-content: space-between; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.cd.now .num { display: inline-grid; place-items: center; min-width: 22px; height: 22px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); }
+.cd .ic { width: 15px; height: 15px; color: var(--ok); }
+.cd .pill { display: block; padding: 1px 2px; font-size: 11px; letter-spacing: .02em; text-align: center; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.legend .pill { font-size: 12px; }
+.wk { display: grid; gap: 8px; }
+.wk-row { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: center; gap: 10px; }
+.wk-row label { font-weight: 600; }
+.sel, .in, .ta { width: 100%; box-sizing: border-box; min-height: 46px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 16px var(--body); padding: 0 12px; }
+.ta { min-height: 84px; padding: 10px 12px; resize: vertical; line-height: 1.4; }
+
+/* Day */
+.dhead { display: grid; gap: 10px; margin-top: 4px; }
+.dctl { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: center; margin-top: 14px; }
+.mvs { display: grid; gap: 12px; margin-top: 16px; }
+.mv { display: grid; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.mv-top { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 10px; align-items: center; }
+.mv-top img { display: block; width: 72px; height: 48px; object-fit: cover; border-radius: 6px; background: var(--stage); }
+.mv-name { display: block; color: var(--ink); font-weight: 600; line-height: 1.25; text-decoration: none; }
+.mv-sub { font-size: 13px; color: var(--muted); }
+.swap { min-height: 34px; padding: 0 12px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--ink); font: 600 13px var(--body); cursor: pointer; }
+.tip { margin: 0; font-size: 14px; line-height: 1.4; padding: 8px 10px; border-radius: 8px; background: var(--accent-soft); color: var(--ink); }
+.tip.warn { background: var(--chip); }
+.sets { display: grid; gap: 6px; }
+.set { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr); gap: 8px; align-items: center; }
+.set.bw { grid-template-columns: 48px minmax(0, 1fr); }
+.set-n { font-size: 13px; color: var(--muted); font-weight: 600; }
+.num { display: flex; align-items: center; gap: 6px; min-height: 44px; box-sizing: border-box; padding: 0 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--field); }
+.num input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 600 17px var(--body); font-variant-numeric: tabular-nums; padding: 0; -webkit-appearance: none; appearance: none; }
+.num input::placeholder { color: var(--muted); opacity: .55; }
+.num input:focus { outline: none; }
+.num:focus-within { border-color: var(--accent); }
+.num span { font-size: 13px; color: var(--muted); }
+.smallbtn { justify-self: start; border: 0; background: none; color: var(--accent); font: 600 14px var(--body); padding: 4px 0; cursor: pointer; }
+.donebtn { width: 100%; min-height: 54px; border-radius: 12px; border: 0; background: var(--ok); color: var(--ok-ink); font: 700 20px var(--display); text-transform: uppercase; letter-spacing: .05em; cursor: pointer; }
+
+/* Moves */
+.searchbox { position: relative; display: block; margin-bottom: 16px; }
+.searchbox .ic { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search { width: 100%; box-sizing: border-box; min-height: 46px; padding: 10px 14px 10px 42px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); font: 500 16px var(--body); -webkit-appearance: none; appearance: none; }
+.search::placeholder { color: var(--muted); }
+.tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+@media (min-width: 640px) { .tiles { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+.tile { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; }
+.tile img { display: block; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--stage); }
+.tile .t { display: grid; gap: 2px; padding: 10px 12px 12px; }
+.tn { font: 700 20px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.th { font-size: 13px; line-height: 1.3; color: var(--muted); }
+.tc { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 4px; }
+.list { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 96px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 8px 10px 8px 8px; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; color: inherit; text-decoration: none; }
+.row img { display: block; width: 96px; height: 64px; object-fit: cover; border-radius: 6px; background: var(--stage); }
+.rname { display: block; font-weight: 600; line-height: 1.25; }
+.rmeta { display: block; font-size: 13px; color: var(--muted); margin-top: 2px; }
+.savedtag { color: var(--accent); font-weight: 600; }
+.row .ic { color: var(--muted); }
+@media (hover: hover) { .row:hover, .tile:hover, .cd:hover, .sd:hover { border-color: var(--accent); } }
+.count { color: var(--muted); font-size: 14px; margin: 0 0 8px; }
+.savedlink { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; color: inherit; text-decoration: none; }
+.mhead { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.mtitle { min-width: 0; font-size: clamp(30px, 8vw, 44px); }
+.save { display: inline-flex; align-items: center; gap: 6px; flex: none; min-height: 40px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--accent); background: transparent; color: var(--accent); font: 600 15px var(--body); cursor: pointer; }
+.save[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); }
+.player { margin: 16px 0 0; }
+.stage { position: relative; aspect-ratio: 3 / 2; max-width: 100%; background: var(--stage); border-radius: 10px; overflow: hidden; cursor: pointer; }
+.stage img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .08s linear; }
+.stage .f1 { opacity: 0; }
+.player[data-frame="1"] .f1 { opacity: 1; }
+.tag { position: absolute; left: 10px; top: 10px; padding: 3px 10px; border-radius: 999px; background: var(--tag-bg); color: var(--on-stage); font: 700 14px/1.2 var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.pctl { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.pbtn { min-height: 40px; min-width: 92px; padding: 0 18px; border-radius: 999px; border: 0; background: var(--ink); color: var(--bg); font: 600 15px var(--body); cursor: pointer; }
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; margin: 18px 0 0; background: var(--line); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+@media (min-width: 640px) { .facts { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.facts div { background: var(--surface); padding: 10px 12px; }
+.facts dt { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+.facts dd { margin: 2px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.lvl { display: inline-flex; gap: 3px; margin-right: 6px; vertical-align: middle; }
+.lvl i { width: 12px; height: 5px; border-radius: 2px; background: var(--line); }
+.lvl i.on { background: var(--accent); }
+.mus { display: grid; grid-template-columns: 92px minmax(0, 1fr); align-items: start; gap: 8px; margin-bottom: 10px; }
+.mus .label { padding-top: 10px; }
+.steps { list-style: none; counter-reset: s; display: grid; gap: 12px; margin: 0; padding: 0; }
+.steps li { counter-increment: s; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 10px; max-width: 65ch; }
+.steps li::before { content: counter(s); font: 700 20px/1.25 var(--display); color: var(--accent); }
+.next { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); text-decoration: none; }
+.next .ic { color: var(--accent); }
+.nname { display: block; font: 700 21px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin-top: 2px; }
+.nlabel { color: var(--accent); }
+
+/* Me form */
+.form { display: grid; gap: 18px; }
+fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+.field { display: grid; gap: 6px; }
+.field legend { padding: 0; margin-bottom: 6px; }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { position: relative; display: inline-flex; }
+.opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.opt span { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; background: var(--chip); color: var(--ink); font-weight: 500; font-size: 15px; }
+.opt input:checked + span { background: var(--accent); color: var(--accent-ink); }
+.opt input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.hint { font-size: 13px; color: var(--muted); margin: 0; }
+.err { font-size: 14px; color: var(--t-chest); margin: 0; font-weight: 600; }
+.plansum { display: flex; flex-wrap: wrap; gap: 6px; }
+
+/* Toast */
+.toast { position: fixed; z-index: 8; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 600; box-shadow: 0 6px 20px var(--press-shadow); }
+
+@media (prefers-reduced-motion: reduce) { .stage img { transition: none; } }
+</style>
+
+<header class="bar">
+  <div class="wrap barin">
+    <a class="brand" href="#">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+      Muscle Moves
+    </a>
+    <span class="sync" id="sync" data-mode="connecting" role="status"><i></i><span id="sync-t">Loading…</span></span>
+  </div>
+</header>
+
+<main class="wrap main" id="view">
+  <div class="intro"><h1 class="h1">Hey baddie</h1><p class="lede">Loading your plan…</p></div>
+</main>
+
+<nav class="tabbar" aria-label="Sections">
+  <div class="tabbar-in">
+    <a class="tb" id="tb-today" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Today</a>
+    <a class="tb" id="tb-calendar" href="#calendar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Calendar</a>
+    <a class="tb" id="tb-moves" href="#moves"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 10v4M6 7v10M18 7v10M21.5 10v4M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Moves</a>
+    <a class="tb" id="tb-me" href="#me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Me</a>
+  </div>
+</nav>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ================= constants ================= */
+
+  var GROUPS = [
+    { id: "chest",      name: "Chest",        hint: "Pecs, front of upper body",   words: "pecs pectorals" },
+    { id: "back",       name: "Back",         hint: "Lats, upper and lower back",  words: "lats traps" },
+    { id: "shoulders",  name: "Shoulders",    hint: "Delts, top of the arms",      words: "delts deltoids" },
+    { id: "biceps",     name: "Biceps",       hint: "Front of upper arm",          words: "arms" },
+    { id: "triceps",    name: "Triceps",      hint: "Back of upper arm",           words: "arms" },
+    { id: "abs",        name: "Abs & core",   hint: "Belly and sides",             words: "core stomach belly obliques six pack" },
+    { id: "quads",      name: "Front thighs", hint: "Quads",                       words: "legs thighs quads quadriceps" },
+    { id: "hamstrings", name: "Back thighs",  hint: "Hamstrings",                  words: "legs thighs hamstrings" },
+    { id: "glutes",     name: "Glutes",       hint: "Bum and hips",                words: "butt bum hips legs" },
+    { id: "calves",     name: "Calves",       hint: "Lower legs",                  words: "legs" }
+  ];
+  var MUSCLE = {
+    abdominals: ["abs", "abs"], quadriceps: ["quads", "quads"], hamstrings: ["hamstrings", "hamstrings"],
+    glutes: ["glutes", "glutes"], abductors: ["glutes", "outer hips"], adductors: ["glutes", "inner thighs"],
+    calves: ["calves", "calves"], chest: ["chest", "chest"], shoulders: ["shoulders", "shoulders"],
+    biceps: ["biceps", "biceps"], triceps: ["triceps", "triceps"], lats: ["back", "lats"],
+    "middle back": ["back", "middle back"], "lower back": ["back", "lower back"], traps: ["back", "traps"],
+    forearms: [null, "forearms"], neck: [null, "neck"]
+  };
+  var EQUIP = {
+    "body only": "No equipment", dumbbell: "Dumbbells", barbell: "Barbell", kettlebells: "Kettlebell",
+    bands: "Band", cable: "Cable machine", machine: "Machine", "exercise ball": "Exercise ball", other: "Other"
+  };
+  var GYM_GEAR = ["barbell", "machine", "cable", "dumbbell", "kettlebells"];
+  var HOME_KIT = [
+    { id: "dumbbell", name: "Dumbbells" }, { id: "bands", name: "Resistance band" },
+    { id: "kettlebells", name: "Kettlebell" }, { id: "exercise ball", name: "Exercise ball" }
+  ];
+  var TYPES = {
+    chest:     { name: "Chest day",    short: "Chest",  parts: [["chest", 4], ["triceps", 1]] },
+    back:      { name: "Back day",     short: "Back",   parts: [["back", 4], ["biceps", 1]] },
+    legs:      { name: "Leg day",      short: "Legs",   parts: [["quads", 2], ["hamstrings", 2], ["glutes", 1], ["calves", 1]] },
+    shoulders: { name: "Shoulder day", short: "Shldr",  parts: [["shoulders", 4], ["abs", 1]] },
+    arms:      { name: "Arm day",      short: "Arms",   parts: [["biceps", 3], ["triceps", 3]] },
+    abs:       { name: "Abs day",      short: "Abs",    parts: [["abs", 4]] },
+    glutes:    { name: "Glute day",    short: "Glutes", parts: [["glutes", 3], ["hamstrings", 2]] },
+    full:      { name: "Full body",    short: "Full",   parts: [["quads", 1], ["chest", 1], ["back", 1], ["hamstrings", 1], ["shoulders", 1], ["abs", 1]] }
+  };
+  var TYPE_ORDER = ["chest", "back", "legs", "shoulders", "arms", "abs", "glutes", "full"];
+  var FOCUS = [
+    { id: "chest", name: "Chest", groups: ["chest"] }, { id: "back", name: "Back", groups: ["back"] },
+    { id: "shoulders", name: "Shoulders", groups: ["shoulders"] }, { id: "arms", name: "Arms", groups: ["biceps", "triceps"] },
+    { id: "abs", name: "Abs", groups: ["abs"] }, { id: "legs", name: "Legs", groups: ["quads", "hamstrings"] },
+    { id: "glutes", name: "Glutes", groups: ["glutes"] }
+  ];
+  var EXP = [{ id: "new", name: "New to it" }, { id: "some", name: "A few months" }, { id: "year", name: "Over a year" }];
+  var MULT = { "new": 0.8, some: 1, year: 1.25 };
+  var KB = [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32];
+  var DEFAULT_WEEK = ["chest", null, "legs", null, "back", null, null];
+  var WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+  var WD_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+
+  var ICON = {
+    chev: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    back: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    search: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
+    check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" style="stroke:var(--ok-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    mark: function (on) {
+      return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
+    }
+  };
+
+  /* ================= small helpers ================= */
+
+  function $(s, r) { return (r || document).querySelector(s); }
+  function $$(s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); }
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+  function clone(o) { return o == null ? o : JSON.parse(JSON.stringify(o)); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dkey(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function pkey(k) { var p = k.split("-").map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function wdi(d) { return (d.getDay() + 6) % 7; }
+  function today() { return dkey(new Date()); }
+  function addDays(d, n) { var x = new Date(d.getFullYear(), d.getMonth(), d.getDate()); x.setDate(x.getDate() + n); return x; }
+  function fmtDay(k) { var d = pkey(k); return WD_LONG[wdi(d)] + ", " + d.getDate() + " " + MONTHS[d.getMonth()]; }
+  function fmtShort(k) { var d = pkey(k); return WD[wdi(d)] + " " + d.getDate() + " " + MONTHS[d.getMonth()].slice(0, 3); }
+  function plural(n, w) { return n + " " + w + (n === 1 ? "" : "s"); }
+  function kg(w) { return String(Math.round(w * 10) / 10); }
+  function lsGet(k) { try { var v = localStorage.getItem(k); return v == null ? null : JSON.parse(v); } catch (e) { return null; } }
+  function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function tstyle(t) { return "--tc:var(--t-" + t + ");--tf:var(--t-" + (t === "legs" ? "on-dark" : "on") + ")"; }
+  function pill(t, extra) { return '<span class="pill' + (extra ? " " + extra : "") + '" style="' + tstyle(t) + '">' + TYPES[t].short + "</span>"; }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $("#toast"); t.textContent = msg; t.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.hidden = true; }, 2800);
+  }
+
+  /* ================= storage: this phone, plus the viewer's own Claude account when available ================= */
+
+  var Store = {
+    docs: {}, col: null, mode: "connecting", timers: {}, busy: {}, again: {},
+    init: function () {
+      try {
+        for (var i = 0; i < localStorage.length; i++) {
+          var k = localStorage.key(i);
+          if (k && k.indexOf("mm2.") === 0) { var v = lsGet(k); if (v && typeof v === "object") this.docs[k.slice(4)] = v; }
+        }
+      } catch (e) {}
+    },
+    get: function (id) { return this.docs[id] || null; },
+    put: function (id, body) {
+      var b = clone(body) || {}; b.updatedAt = Date.now();
+      this.docs[id] = b; lsSet("mm2." + id, b);
+      if (this.col) this.schedule(id);
+    },
+    schedule: function (id) {
+      var self = this; clearTimeout(this.timers[id]);
+      this.timers[id] = setTimeout(function () { self.push(id); }, 700);
+    },
+    push: function (id) {
+      var self = this;
+      if (!this.col) return;
+      if (this.busy[id]) { this.again[id] = true; return; }
+      this.busy[id] = true;
+      this.col.doc(id).set(this.docs[id]).then(function () {
+        self.busy[id] = false;
+        if (self.again[id]) { self.again[id] = false; self.push(id); }
+      }, function (e) {
+        self.busy[id] = false;
+        var code = e && e.code;
+        if (code === "unavailable" && !self.again[id + ":retry"]) {
+          self.again[id + ":retry"] = true; setTimeout(function () { self.push(id); }, 1500 + Math.random() * 1500);
+        } else if (code !== "resource_exhausted") {
+          self.col = null; self.setMode("local");
+        }
+      });
+    },
+    connect: function () {
+      var self = this;
+      var use = window.claude && window.claude.use;
+      if (!use) { this.setMode("local"); return; }
+      Promise.all([window.claude.use("db"), window.claude.use("user")]).then(function (r) {
+        var db = r[0], user = r[1];
+        if (!db || !user) { self.setMode("local"); return null; }
+        return user.id().then(function (uid) {
+          if (!uid) { self.setMode("local"); return null; }
+          var col = db.collection("data/users/" + uid);
+          var timeout = new Promise(function (_, rej) { setTimeout(function () { rej({ code: "timeout" }); }, 10000); });
+          return Promise.race([col.get(), timeout]).then(function (snap) {
+            var cloudAt = {};
+            snap.docs.forEach(function (d) {
+              var b = d.data() || {}; cloudAt[d.id] = b.updatedAt || 0;
+              var l = self.docs[d.id];
+              if (!l || (b.updatedAt || 0) > (l.updatedAt || 0)) { self.docs[d.id] = clone(b); lsSet("mm2." + d.id, b); }
+            });
+            self.col = col; self.setMode("cloud");
+            Object.keys(self.docs).forEach(function (id) {
+              if (!(id in cloudAt) || (self.docs[id].updatedAt || 0) > cloudAt[id]) self.push(id);
+            });
+            refresh();
+          });
+        });
+      }).catch(function () { self.setMode("local"); });
+    },
+    setMode: function (m) {
+      this.mode = m;
+      var el = $("#sync"); el.setAttribute("data-mode", m);
+      $("#sync-t").textContent = m === "cloud" ? "Saved to your account" : m === "local" ? "Saved on this phone" : "Connecting…";
+    }
+  };
+
+  /* ================= data helpers ================= */
+
+  var DATA = null, BY_SLUG = {}, BY_GROUP = {};
+
+  function meDoc() { return Store.get("me") || {}; }
+  function prof() { return meDoc().profile || null; }
+  function saveMe(patch) { var m = clone(meDoc()); for (var k in patch) m[k] = patch[k]; if (!m.since) m.since = today(); Store.put("me", m); }
+  function since() { return meDoc().since || today(); }
+  function expLevel() { return (prof() && prof().exp) || "new"; }
+  function place() { return (prof() && prof().place) || "gym"; }
+  function kit() { return ["body only"].concat((prof() && prof().kit) || []); }
+  function weekPlan() { var w = meDoc().week; return (w && w.length === 7) ? w : DEFAULT_WEEK; }
+  function group(id) { for (var i = 0; i < GROUPS.length; i++) if (GROUPS[i].id === id) return GROUPS[i]; return null; }
+  function equipLabel(e) { return EQUIP[e] || cap(e); }
+  function img(slug, f) { return "img/" + slug + "-" + f + ".jpg"; }
+  function fitsHome(x) { return kit().indexOf(x.equipment) !== -1; }
+  function isGym(x) { return GYM_GEAR.indexOf(x.equipment) !== -1; }
+  function fits(x, where) { return where === "home" ? fitsHome(x) : isGym(x); }
+  function isStatic(x) { return x.force === "static"; }
+  function weighted(x) { return ["db", "bb", "kb", "mc"].indexOf(x.load.k) !== -1; }
+  function dose(x) { return isStatic(x) ? "3 × 20–40 s" : "3 × 10–12"; }
+
+  function savedList() {
+    var s = (meDoc().saved || []).slice(), legacy = lsGet("mm.saved") || [];
+    legacy.forEach(function (x) { if (s.indexOf(x) === -1) s.push(x); });
+    return s.filter(function (x) { return BY_SLUG[x]; });
+  }
+  function isSaved(slug) { return savedList().indexOf(slug) !== -1; }
+
+  // moves ranked for a place: ones that fit first, beginner-level first for new lifters, then the curated order
+  function ranked(xs, where) {
+    var e = expLevel();
+    return xs.map(function (x, i) {
+      return { x: x, s: (fits(x, where) ? 0 : 100) + (e === "new" && x.level !== "beginner" ? 10 : 0) + i };
+    }).sort(function (a, b) { return a.s - b.s; }).map(function (o) { return o.x; });
+  }
+  function pickMoves(type, where) {
+    var out = [];
+    TYPES[type].parts.forEach(function (p) {
+      ranked(BY_GROUP[p[0]], where).filter(function (x) { return out.indexOf(x.slug) === -1; })
+        .slice(0, p[1]).forEach(function (x) { out.push(x.slug); });
+    });
+    return out;
+  }
+
+  // a weekly plan from the profile: focus muscles first (twice a week when there is one), then balance
+  function makeWeek(p) {
+    var n = p.days || 3, f = (p.focus || []).slice(), types;
+    var SLOTS = { 2: [0, 3], 3: [0, 2, 4], 4: [0, 1, 3, 4], 5: [0, 1, 2, 4, 5], 6: [0, 1, 2, 3, 4, 5] };
+    if (!f.length) {
+      types = n <= 3 ? Array(n).fill("full") : ["chest", "back", "legs", "shoulders", "arms", "glutes"].slice(0, n);
+    } else {
+      types = f.slice(0, n);
+      var twice = f.length === 1 && n >= 3;
+      if (twice) types.push(f[0]);
+      var fill = n <= 3 ? ["full"] : ["legs", "back", "chest", "shoulders", "arms", "full"], i = 0;
+      while (types.length < n) {
+        var t = fill[Math.min(i, fill.length - 1)]; i++;
+        if (t !== "full" && types.indexOf(t) !== -1) continue;
+        types.push(t);
+      }
+      if (twice) {
+        var rest = types.filter(function (x) { return x !== f[0]; }), mid = Math.ceil(n / 2);
+        types = [f[0]].concat(rest.slice(0, mid - 1), [f[0]], rest.slice(mid - 1));
+      }
+    }
+    var week = [null, null, null, null, null, null, null];
+    SLOTS[n].forEach(function (d, j) { week[d] = types[j] || "full"; });
+    return week;
+  }
+
+  /* ---- day records, kept one document per month ---- */
+  function monthId(k) { return "m-" + k.slice(0, 7); }
+  function rec(k) { var m = Store.get(monthId(k)); return (m && m.days && m.days[k.slice(8)]) || null; }
+  // days before someone started using the app show no plan, so they never count as missed
+  function dayType(k) { var r = rec(k); if (r && r.type !== undefined) return r.type; if (k < since()) return null; return weekPlan()[wdi(pkey(k))]; }
+  function dayWhere(k) { var r = rec(k); return (r && r.where) || place(); }
+  function dayMoves(k) {
+    var r = rec(k), t = dayType(k);
+    if (!t) return [];
+    return (r && r.moves && r.moves.length) ? r.moves.filter(function (s) { return BY_SLUG[s]; }) : pickMoves(t, dayWhere(k));
+  }
+  function hasLog(r) {
+    var log = (r && r.log) || {};
+    return Object.keys(log).some(function (s) { return (log[s] || []).some(function (z) { return z && (z.r > 0 || z.w > 0); }); });
+  }
+  function editRec(k, fn) {
+    var r = clone(rec(k)) || {};
+    if (r.type === undefined) r.type = dayType(k);
+    if (!r.where) r.where = dayWhere(k);
+    if (r.type && !(r.moves && r.moves.length)) r.moves = pickMoves(r.type, r.where);
+    fn(r);
+    var id = monthId(k), m = clone(Store.get(id)) || {};
+    m.days = m.days || {}; m.days[k.slice(8)] = r;
+    Store.put(id, m);
+  }
+  function allDone() {
+    var out = [];
+    Object.keys(Store.docs).forEach(function (id) {
+      if (id.indexOf("m-") !== 0) return;
+      var days = Store.docs[id].days || {};
+      Object.keys(days).forEach(function (d) { if (days[d] && days[d].done) out.push(id.slice(2) + "-" + d); });
+    });
+    return out;
+  }
+
+  /* ---- weights ---- */
+  function roundLoad(k, raw) {
+    if (k === "db") return raw < 10 ? Math.max(1, Math.floor(raw)) : Math.floor(raw / 2) * 2;
+    if (k === "bb") return Math.max(20, Math.floor(raw / 2.5) * 2.5);
+    if (k === "kb") { var r = 4; KB.forEach(function (v) { if (v <= raw) r = v; }); return r; }
+    if (k === "mc") return Math.max(5, Math.floor(raw / 5) * 5);
+    return null;
+  }
+  function stepUp(k, w) {
+    if (k === "db") return w < 10 ? w + 1 : w + 2;
+    if (k === "bb") return w + 2.5;
+    if (k === "kb") { for (var i = 0; i < KB.length; i++) if (KB[i] > w) return KB[i]; return w + 4; }
+    return w + 5;
+  }
+  function startLoad(x) {
+    var p = prof();
+    if (!p || !p.weight || !weighted(x)) return null;
+    return roundLoad(x.load.k, p.weight * x.load.f * (MULT[p.exp] || 0.8));
+  }
+  function loadLabel(x, w) {
+    var k = x.load.k;
+    if (k === "db") return x.load.one ? "one " + kg(w) + " kg dumbbell" : kg(w) + " kg dumbbells";
+    if (k === "bb") return w <= 20 ? "the empty bar (20 kg)" : kg(w) + " kg on the bar, bar included";
+    if (k === "kb") return "a " + kg(w) + " kg kettlebell";
+    return kg(w) + " kg on the machine";
+  }
+  function setsText(sets, st) { return sets.map(function (s) { return (s.w > 0 ? kg(s.w) + " kg × " : "") + s.r + (st ? " s" : ""); }).join(", "); }
+  function lastLog(slug, before) {
+    var ids = Object.keys(Store.docs).filter(function (i) { return i.indexOf("m-") === 0; }).sort().reverse();
+    for (var a = 0; a < ids.length; a++) {
+      var days = Store.docs[ids[a]].days || {}, ks = Object.keys(days).sort().reverse();
+      for (var b = 0; b < ks.length; b++) {
+        var k = ids[a].slice(2) + "-" + ks[b];
+        if (k >= before) continue;
+        var sets = (((days[ks[b]] || {}).log || {})[slug] || []).filter(function (s) { return s && s.r > 0; });
+        if (sets.length) return { k: k, sets: sets };
+      }
+    }
+    return null;
+  }
+  // what weight to use, and why: last logged workout wins, then a starting guess from body weight
+  function advice(x, before) {
+    var last = lastLog(x.slug, before || "9999-12-31"), st = isStatic(x);
+    if (weighted(x)) {
+      if (last) {
+        var ws = last.sets.filter(function (s) { return s.w > 0; });
+        if (ws.length) {
+          var w = Math.max.apply(null, ws.map(function (s) { return s.w; }));
+          var hit = last.sets.length >= 3 && last.sets.every(function (s) { return s.r >= 12; });
+          var nw = hit ? stepUp(x.load.k, w) : w;
+          return { w: nw, line: "Last time: " + setsText(last.sets, st) + ". " + (hit ? "You hit 12 every set, so try " + kg(nw) + " kg." : "Stay at " + kg(w) + " kg until you get 12 reps on every set.") };
+        }
+      }
+      var s = startLoad(x);
+      if (s != null) return { w: s, line: "Starting guess: " + loadLabel(x, s) + ". Go lighter if 10 reps feel hard." };
+      return { w: null, line: "Add your body weight in Me to get a starting weight.", warn: true };
+    }
+    if (last) return { w: null, line: "Last time: " + setsText(last.sets, st) + ". Try to beat it." };
+    if (x.load.k === "band") return { w: null, line: "Start with a light band." };
+    if (x.load.k === "ball") return { w: null, line: "You need an exercise ball for this one." };
+    return { w: null, line: st ? "Hold as long as you can with good form, up to 40 seconds." : "Your body weight. Do as many good reps as you can, up to 12." };
+  }
+
+  /* ================= shared bits of markup ================= */
+
+  function rowHtml(x, showGroup) {
+    var meta = [showGroup ? group(x.group).name : null, equipLabel(x.equipment), cap(x.level)].filter(Boolean).join(" · ");
+    return '<a class="row" href="#x-' + x.slug + '">' +
+      '<img src="' + img(x.slug, 0) + '" alt="" loading="lazy" width="96" height="64">' +
+      '<span><span class="rname">' + esc(x.name) + '</span><span class="rmeta">' + esc(meta) +
+      (isSaved(x.slug) ? ' · <span class="savedtag">Saved</span>' : "") + "</span></span>" + ICON.chev + "</a>";
+  }
+  function whereSeg(cur, attr) {
+    return '<div class="seg" role="group" aria-label="Where you train">' +
+      ["home", "gym"].map(function (w) {
+        return '<button type="button" ' + attr + '="' + w + '" aria-pressed="' + (cur === w) + '">' + (w === "home" ? "Home" : "Gym") + "</button>";
+      }).join("") + "</div>";
+  }
+  function credits() {
+    return '<footer class="foot"><p>Moves and photos come from <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a>, a free public-domain exercise collection.</p>' +
+      "<p>Weights and reps are general starting points. Stop if something hurts, and ask a trainer or doctor if you're unsure.</p></footer>";
+  }
+  function weekStart(d) { return addDays(d, -wdi(d)); }
+  function nextWorkout(fromKey) {
+    var d = pkey(fromKey);
+    for (var i = 1; i <= 14; i++) { var k = dkey(addDays(d, i)), t = dayType(k); if (t) return { k: k, t: t }; }
+    return null;
+  }
+
+  /* ================= views ================= */
+
+  var view = document.getElementById("view");
+  var calMonth = null;
+  var timer = null;
+
+  function renderToday() {
+    var k = today(), p = prof(), t = dayType(k), r = rec(k);
+    var html = '<div class="intro"><h1 class="h1">' + (p && p.name ? "Hey baddie, " + esc(p.name) : "Hey baddie") + '</h1><p class="lede">' + fmtDay(k) + "</p></div>";
+    if (!p) {
+      html += '<a class="card setup" href="#me"><span class="label">Start here</span><span class="setup-t">Tell us about you</span>' +
+        '<span class="mv-sub">Add your name, weight and goals. You get a weekly plan and a starting weight for every move.</span>' + ICON.chev + "</a>";
+    }
+    if (!t) {
+      var nx = nextWorkout(k);
+      html += '<section class="card today"><span class="label">Today</span><h2 class="tname">Rest day</h2>' +
+        '<p class="muted" style="margin:0">Rest is when muscles grow.' + (nx ? " Next up: " + TYPES[nx.t].name + " on " + fmtShort(nx.k) + "." : "") + "</p>" +
+        '<div class="btnrow"><a class="btn ghost" href="#d-' + k + '">Train anyway</a></div></section>';
+    } else {
+      var where = dayWhere(k), moves = dayMoves(k);
+      html += '<section class="card today" style="' + tstyle(t) + '">' +
+        '<div class="today-top">' + pill(t) + whereSeg(where, "data-where") + "</div>" +
+        '<h2 class="tname">' + TYPES[t].name + "</h2>" +
+        '<ol class="mini">' + moves.map(function (s) {
+          var x = BY_SLUG[s], a = advice(x, k);
+          return '<li><a href="#x-' + s + '">' + esc(x.name) + "</a><span>" + dose(x) + (a.w ? " · " + kg(a.w) + " kg" : "") + "</span></li>";
+        }).join("") + "</ol>" +
+        (r && r.done
+          ? '<p class="donebadge">' + ICON.check + "Done today. Nice work!</p>" + '<a class="btn ghost" href="#d-' + k + '">See your log</a>'
+          : '<a class="btn wide" href="#d-' + k + '">Start workout</a>') +
+        "</section>";
+    }
+    // this week
+    var ws = weekStart(pkey(k)), planned = 0, done = 0, cells = "";
+    for (var i = 0; i < 7; i++) {
+      var dk = dkey(addDays(ws, i)), dt = dayType(dk), dr = rec(dk), isDone = !!(dr && dr.done);
+      if (dt) planned++; if (isDone) done++;
+      var dot = dt
+        ? '<span class="dot' + (isDone ? "" : " hollow") + '" style="' + tstyle(dt) + '">' + (isDone ? ICON.tick : "") + "</span>"
+        : '<span class="dot"></span>';
+      cells += '<a class="sd' + (dk === k ? " now" : "") + '" href="#d-' + dk + '" aria-label="' + fmtDay(dk) + (dt ? ", " + TYPES[dt].name : ", rest") + (isDone ? ", done" : "") + '">' +
+        '<span class="wd">' + WD[i].charAt(0) + '</span><span class="dn">' + addDays(ws, i).getDate() + "</span>" + dot + "</a>";
+    }
+    var monthDone = allDone().filter(function (d) { return d.slice(0, 7) === k.slice(0, 7); }).length;
+    html += '<section class="block"><h2 class="h2">This week</h2><div class="strip">' + cells + "</div></section>" +
+      '<section class="block stats">' +
+      '<div class="stat"><span class="label">Done this week</span><b>' + done + " of " + planned + "</b></div>" +
+      '<div class="stat"><span class="label">This month</span><b>' + plural(monthDone, "workout") + "</b></div></section>";
+    view.innerHTML = html;
+    $$("[data-where]").forEach(function (b) {
+      b.addEventListener("click", function () { setWhere(k, b.getAttribute("data-where")); renderToday(); });
+    });
+  }
+
+  function setWhere(k, w) {
+    var r = rec(k), logged = hasLog(r);
+    editRec(k, function (rr) { rr.where = w; if (!logged && rr.type) rr.moves = pickMoves(rr.type, w); });
+    toast(logged ? "You already logged sets, so the moves stay. Use Swap to change one." : (w === "home" ? "Showing home moves." : "Showing gym moves."));
+  }
+
+  function renderCalendar() {
+    var t0 = today();
+    if (!calMonth) { var n = new Date(); calMonth = new Date(n.getFullYear(), n.getMonth(), 1); }
+    var y = calMonth.getFullYear(), mo = calMonth.getMonth(), days = new Date(y, mo + 1, 0).getDate();
+    var cells = WD.map(function (w) { return '<span class="cal-wd">' + w.charAt(0) + "</span>"; }).join("");
+    for (var b = 0; b < wdi(calMonth); b++) cells += '<span class="cd blank"></span>';
+    var doneCount = 0, used = {};
+    for (var d = 1; d <= days; d++) {
+      var k = y + "-" + pad(mo + 1) + "-" + pad(d), t = dayType(k), r = rec(k), done = !!(r && r.done);
+      if (done) doneCount++;
+      if (t) used[t] = 1;
+      cells += '<a class="cd' + (k === t0 ? " now" : "") + (done ? " done" : "") + '" href="#d-' + k + '" aria-label="' + fmtDay(k) + (t ? ", " + TYPES[t].name : ", rest") + (done ? ", done" : "") + '">' +
+        '<span class="cd-top"><span class="num">' + d + "</span>" + (done ? ICON.check : "") + "</span>" +
+        (t ? pill(t, (!done && k < t0) ? "missed" : "") : "") + "</a>";
+    }
+    var wk = weekPlan();
+    view.innerHTML =
+      '<div class="intro"><h1 class="h1">Calendar</h1><p class="lede">Tap a day to see its workout and log it. Green days are done.</p></div>' +
+      '<div class="cal-head"><button type="button" class="navbtn" id="prev" aria-label="Previous month">' + ICON.back + "</button>" +
+      '<span class="cal-title">' + MONTHS[mo] + " " + y + '</span><button type="button" class="navbtn" id="next" aria-label="Next month">' + ICON.chev + "</button></div>" +
+      '<div class="cal">' + cells + "</div>" +
+      '<p class="muted small" style="margin:10px 0 0">' + plural(doneCount, "workout") + " done in " + MONTHS[mo] + ".</p>" +
+      '<div class="legend">' + TYPE_ORDER.filter(function (t) { return used[t]; }).map(function (t) { return '<span class="pill" style="' + tstyle(t) + '">' + TYPES[t].name + "</span>"; }).join("") + "</div>" +
+      '<section class="block"><h2 class="h2">Your week</h2><p class="lede" style="margin:-4px 0 12px">Pick what to train each day. The calendar follows this. You can still change a single day by tapping it.</p>' +
+      '<div class="wk">' + WD_LONG.map(function (name, i) {
+        return '<div class="wk-row"><label for="wk-' + i + '">' + name + '</label><select class="sel" id="wk-' + i + '" data-wk="' + i + '">' +
+          '<option value="">Rest</option>' + TYPE_ORDER.map(function (t) { return '<option value="' + t + '"' + (wk[i] === t ? " selected" : "") + ">" + TYPES[t].name + "</option>"; }).join("") +
+          "</select></div>";
+      }).join("") + "</div></section>";
+    $("#prev").addEventListener("click", function () { calMonth = new Date(y, mo - 1, 1); renderCalendar(); });
+    $("#next").addEventListener("click", function () { calMonth = new Date(y, mo + 1, 1); renderCalendar(); });
+    $$("[data-wk]").forEach(function (s) {
+      s.addEventListener("change", function () {
+        var w = weekPlan().slice(); w[+s.getAttribute("data-wk")] = s.value || null;
+        saveMe({ week: w }); toast("Your week is updated."); renderCalendar();
+      });
+    });
+  }
+
+  function renderDay(k) {
+    var t = dayType(k), r = rec(k) || {}, where = dayWhere(k), isToday = k === today();
+    var d = pkey(k); calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
+    var html = '<a class="back" href="' + (isToday ? "#" : "#calendar") + '">' + ICON.back + (isToday ? "Today" : "Calendar") + "</a>" +
+      '<div class="dhead"><span class="label">' + fmtDay(k) + (isToday ? " · Today" : "") + "</span>" +
+      '<h1 class="h1">' + (t ? TYPES[t].name : "Rest day") + "</h1></div>" +
+      '<div class="dctl"><label class="sr" for="dtype">Workout for this day</label><select class="sel" id="dtype">' +
+      '<option value="">Rest</option>' + TYPE_ORDER.map(function (x) { return '<option value="' + x + '"' + (t === x ? " selected" : "") + ">" + TYPES[x].name + "</option>"; }).join("") +
+      "</select>" + (t ? whereSeg(where, "data-dwhere") : "") + "</div>";
+    if (!t) {
+      html += '<div class="empty" style="margin-top:16px"><p>Nothing planned. Rest is when muscles grow. Want to train anyway? Pick a workout above.</p></div>';
+    } else {
+      var moves = dayMoves(k), log = r.log || {};
+      html += '<div class="mvs">' + moves.map(function (s, i) {
+        var x = BY_SLUG[s], a = advice(x, k), w8 = weighted(x), st = isStatic(x);
+        var sets = log[s] || [], n = Math.max(3, sets.length), rows = "";
+        for (var j = 0; j < n; j++) {
+          var z = sets[j] || {};
+          rows += '<div class="set' + (w8 ? "" : " bw") + '"><span class="set-n">Set ' + (j + 1) + "</span>" +
+            (w8 ? '<label class="num"><input data-s="' + s + '" data-j="' + j + '" data-f="w" inputmode="decimal" aria-label="Set ' + (j + 1) + ' weight in kilos" placeholder="' + (a.w ? kg(a.w) : "–") + '" value="' + (z.w != null ? kg(z.w) : "") + '"><span>kg</span></label>' : "") +
+            '<label class="num"><input data-s="' + s + '" data-j="' + j + '" data-f="r" inputmode="numeric" aria-label="Set ' + (j + 1) + (st ? " seconds" : " reps") + '" placeholder="' + (st ? "30" : "12") + '" value="' + (z.r != null ? z.r : "") + '"><span>' + (st ? "sec" : "reps") + "</span></label></div>";
+        }
+        var alts = BY_GROUP[x.group].length > 1;
+        return '<article class="mv">' +
+          '<div class="mv-top"><img src="' + img(s, 0) + '" alt="" loading="lazy"><div><a class="mv-name" href="#x-' + s + '">' + esc(x.name) + "</a>" +
+          '<div class="mv-sub">' + dose(x) + " · " + esc(equipLabel(x.equipment)) + (fits(x, where) ? "" : " · not " + where) + "</div></div>" +
+          (alts ? '<button type="button" class="swap" data-swap="' + i + '" aria-label="Swap ' + esc(x.name) + ' for another move">Swap</button>' : "") + "</div>" +
+          '<p class="tip' + (a.warn ? " warn" : "") + '">' + esc(a.line) + "</p>" +
+          '<div class="sets">' + rows + "</div>" +
+          '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button></article>';
+      }).join("") + "</div>" +
+      '<section class="block"><label class="label" for="note">Notes</label><textarea class="ta" id="note" placeholder="How did it feel?" style="margin-top:6px">' + esc(r.note || "") + "</textarea></section>" +
+      '<section class="block">' + (r.done
+        ? '<p class="donebadge">' + ICON.check + "Done! It's marked on your calendar.</p>" + '<button type="button" class="linkbtn" id="undo" style="margin-top:10px">Not done after all</button>'
+        : '<button type="button" class="donebtn" id="done">Mark as done</button><p class="hint" style="margin-top:8px">Your numbers save as you type.</p>') +
+      "</section>";
+    }
+    view.innerHTML = html;
+
+    $("#dtype").addEventListener("change", function () {
+      var v = this.value || null;
+      editRec(k, function (rr) { rr.type = v; rr.moves = v ? pickMoves(v, rr.where) : null; });
+      renderDay(k);
+    });
+    $$("[data-dwhere]").forEach(function (b) {
+      b.addEventListener("click", function () { setWhere(k, b.getAttribute("data-dwhere")); renderDay(k); });
+    });
+    $$("[data-swap]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-swap");
+        editRec(k, function (rr) {
+          var cur = BY_SLUG[rr.moves[i]], pool = ranked(BY_GROUP[cur.group], rr.where);
+          var at = pool.indexOf(cur);
+          for (var step = 1; step < pool.length; step++) {
+            var cand = pool[(at + step) % pool.length];
+            if (rr.moves.indexOf(cand.slug) === -1) { rr.moves[i] = cand.slug; break; }
+          }
+        });
+        renderDay(k);
+      });
+    });
+    $$("[data-add]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var s = b.getAttribute("data-add");
+        editRec(k, function (rr) {
+          rr.log = rr.log || {}; var arr = rr.log[s] = rr.log[s] || [];
+          while (arr.length < 3) arr.push({});
+          arr.push({});
+        });
+        renderDay(k);
+      });
+    });
+    $$("[data-f]").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        var s = inp.getAttribute("data-s"), j = +inp.getAttribute("data-j"), f = inp.getAttribute("data-f");
+        var v = parseFloat(inp.value.replace(",", ".")); v = isFinite(v) && v >= 0 ? v : null;
+        editRec(k, function (rr) {
+          rr.log = rr.log || {}; var arr = rr.log[s] = rr.log[s] || [];
+          while (arr.length <= j) arr.push({});
+          arr[j][f] = v;
+        });
+      });
+    });
+    var note = $("#note");
+    if (note) note.addEventListener("input", function () { var v = note.value; editRec(k, function (rr) { rr.note = v; }); });
+    var done = $("#done");
+    if (done) done.addEventListener("click", function () {
+      editRec(k, function (rr) { rr.done = true; });
+      toast("Nice work! " + TYPES[t].name + " is marked done."); renderDay(k);
+    });
+    var undo = $("#undo");
+    if (undo) undo.addEventListener("click", function () { editRec(k, function (rr) { rr.done = false; }); renderDay(k); });
+  }
+
+  /* ---- Moves ---- */
+  var query = "";
+  var whereFilter = lsGet("mm.where") || "all";
+
+  function filterBy(xs, w) { return w === "all" ? xs : xs.filter(function (x) { return fits(x, w); }); }
+  function whereChips(xs) {
+    return ["all", "home", "gym"].map(function (w) {
+      return '<button type="button" class="chip' + (w === whereFilter ? " on" : "") + '" data-wf="' + w + '" aria-pressed="' + (w === whereFilter) + '">' +
+        (w === "all" ? "All" : w === "home" ? "Home" : "Gym") + ' <span class="n">' + filterBy(xs, w).length + "</span></button>";
+    }).join("");
+  }
+  function bindWhereChips(again) {
+    $$("[data-wf]").forEach(function (b) {
+      b.addEventListener("click", function () { whereFilter = b.getAttribute("data-wf"); lsSet("mm.where", whereFilter); again(); });
+    });
+  }
+
+  function renderMovesHome() {
+    var sv = savedList().length;
+    view.innerHTML =
+      '<div class="intro"><h1 class="h1">Pick a muscle</h1>' +
+      '<p class="lede">Tap the muscle you want to train. Every move shows a moving picture and simple steps.</p></div>' +
+      (sv ? '<a class="card savedlink" href="#saved"><span><span class="label">Saved moves</span><br><b>' + plural(sv, "move") + "</b></span>" + ICON.chev + "</a>" : "") +
+      '<label class="searchbox">' + ICON.search + '<span class="sr">Search moves</span>' +
+      '<input class="search" id="q" type="search" placeholder="Search ' + DATA.length + ' moves, like squat or curl" autocomplete="off" value="' + esc(query) + '"></label>' +
+      '<div class="filter"><span class="label" id="wf-label">Where are you?</span><div class="chips" role="group" aria-labelledby="wf-label">' + whereChips(DATA) + "</div>" +
+      (whereFilter === "home" ? '<p class="hint">Home moves use ' + kit().map(equipLabel).join(", ").toLowerCase() + '. <a href="#me">Change your home gear</a></p>' : "") + "</div>" +
+      '<div id="results"></div>' + credits();
+    var q = $("#q");
+    q.addEventListener("input", function () { query = q.value; renderResults(); });
+    bindWhereChips(renderMovesHome);
+    renderResults();
+  }
+
+  function renderResults() {
+    var box = $("#results"), s = query.trim().toLowerCase();
+    if (!s) {
+      box.innerHTML = '<div class="tiles">' + GROUPS.map(function (g) {
+        var xs = BY_GROUP[g.id] || [], n = filterBy(xs, whereFilter).length;
+        return '<a class="tile" href="#m-' + g.id + '"><img src="' + img(xs[0].slug, 0) + '" alt="" loading="lazy">' +
+          '<span class="t"><span class="tn">' + esc(g.name) + '</span><span class="th">' + esc(g.hint) + '</span><span class="tc">' + plural(n, "move") + "</span></span></a>";
+      }).join("") + "</div>";
+      return;
+    }
+    var hits = filterBy(DATA, whereFilter).filter(function (x) {
+      var g = group(x.group);
+      return (x.name + " " + x.primary.join(" ") + " " + x.secondary.join(" ") + " " + equipLabel(x.equipment) + " " + g.name + " " + g.words).toLowerCase().indexOf(s) !== -1;
+    });
+    box.innerHTML = hits.length
+      ? '<p class="count">' + plural(hits.length, "move") + '</p><div class="list">' + hits.map(function (x) { return rowHtml(x, true); }).join("") + "</div>"
+      : '<div class="empty"><p>No moves match “' + esc(query.trim()) + '”. Try a body part like legs or arms, or a word like press.</p></div>';
+  }
+
+  function renderGroup(id) {
+    var g = group(id), xs = BY_GROUP[id], list = ranked(filterBy(xs, whereFilter), whereFilter === "home" ? "home" : "gym");
+    if (whereFilter === "all") list = xs;
+    view.innerHTML =
+      '<a class="back" href="#moves">' + ICON.back + "All muscles</a>" +
+      '<div><h1 class="h1">' + esc(g.name) + '</h1><p class="lede">' + esc(g.hint) + ". " + plural(xs.length, "move") + " to choose from.</p></div>" +
+      '<div class="filter"><span class="label" id="wf-label">Where are you?</span><div class="chips" role="group" aria-labelledby="wf-label">' + whereChips(xs) + "</div></div>" +
+      (list.length
+        ? '<div class="list">' + list.map(function (x) { return rowHtml(x, false); }).join("") + "</div>"
+        : '<div class="empty"><p>No ' + esc(g.name.toLowerCase()) + " moves fit " + (whereFilter === "home" ? "your home gear" : "the gym") + ' yet.</p><a class="linkbtn" href="#me">Add home gear in Me</a></div>');
+    bindWhereChips(function () { renderGroup(id); });
+  }
+
+  function muscleChip(m, main) {
+    var hit = MUSCLE[m] || [null, m], cls = "chip" + (main ? " on" : "");
+    return hit[0] ? '<a class="' + cls + '" href="#m-' + hit[0] + '">' + esc(cap(hit[1])) + "</a>" : '<span class="' + cls + '">' + esc(cap(hit[1])) + "</span>";
+  }
+  function levelHtml(l) {
+    var n = l === "beginner" ? 1 : l === "intermediate" ? 2 : 3, s = '<span class="lvl" aria-hidden="true">';
+    for (var i = 1; i <= 3; i++) s += '<i class="' + (i <= n ? "on" : "") + '"></i>';
+    return s + "</span>" + cap(l);
+  }
+  function moveType(x) {
+    if (x.force === "static") return "Hold still";
+    if (x.force === "push") return "Push";
+    if (x.force === "pull") return "Pull";
+    return x.mechanic === "isolation" ? "One joint" : "Whole body";
+  }
+
+  function renderMove(slug) {
+    var x = BY_SLUG[slug], g = group(x.group), xs = BY_GROUP[x.group];
+    var nx = xs[(xs.indexOf(x) + 1) % xs.length], on = isSaved(slug), a = advice(x);
+    var spots = [fitsHome(x) ? "Home" : null, isGym(x) || x.equipment === "body only" ? "Gym" : null].filter(Boolean).join(" or ");
+    view.innerHTML =
+      '<a class="back" href="#m-' + g.id + '">' + ICON.back + esc(g.name) + "</a>" +
+      '<div class="mhead"><h1 class="h1 mtitle">' + esc(x.name) + "</h1>" +
+      '<button type="button" class="save" id="save" aria-pressed="' + on + '">' + ICON.mark(on) + "<span>" + (on ? "Saved" : "Save") + "</span></button></div>" +
+      '<figure class="player" id="player" data-frame="0"><div class="stage" id="stage">' +
+        '<img class="f0" src="' + img(slug, 0) + '" alt="' + esc(x.name) + ', start position">' +
+        '<img class="f1" src="' + img(slug, 1) + '" alt="' + esc(x.name) + ', end position">' +
+        '<span class="tag" id="tag">Start</span></div>' +
+        '<figcaption class="pctl"><button type="button" class="pbtn" id="play" aria-pressed="false">Play</button>' +
+        '<div class="seg" role="group" aria-label="Show position"><button type="button" data-fr="0" aria-pressed="true">Start</button><button type="button" data-fr="1" aria-pressed="false">End</button></div>' +
+        "</figcaption></figure>" +
+      '<dl class="facts">' +
+        "<div><dt>Equipment</dt><dd>" + esc(equipLabel(x.equipment)) + "</dd></div>" +
+        "<div><dt>Level</dt><dd>" + levelHtml(x.level) + "</dd></div>" +
+        "<div><dt>Where</dt><dd>" + (spots || "Gym") + "</dd></div>" +
+        "<div><dt>Sets</dt><dd>" + dose(x) + (isStatic(x) ? "" : " reps") + "</dd></div>" +
+      "</dl>" +
+      '<p class="tip' + (a.warn ? " warn" : "") + '" style="margin-top:12px">' + esc(a.line) + (a.warn ? ' <a href="#me">Add it now</a>' : "") + "</p>" +
+      '<section class="block"><h2 class="h2">Muscles it works</h2>' +
+        '<div class="mus"><span class="label">Most</span><div class="chips">' + x.primary.map(function (m) { return muscleChip(m, true); }).join("") + "</div></div>" +
+        (x.secondary.length ? '<div class="mus"><span class="label">Also</span><div class="chips">' + x.secondary.map(function (m) { return muscleChip(m, false); }).join("") + "</div></div>" : "") +
+      "</section>" +
+      '<section class="block"><h2 class="h2">How to do it</h2><ol class="steps">' +
+        x.steps.map(function (s) { return "<li><span>" + esc(s) + "</span></li>"; }).join("") + "</ol></section>" +
+      '<a class="next" href="#x-' + nx.slug + '"><span><span class="label nlabel">Next ' + esc(g.name.toLowerCase()) + ' move</span><span class="nname">' + esc(nx.name) + "</span></span>" + ICON.chev + "</a>";
+    $("#save").addEventListener("click", function () { toggleSave(slug); });
+    setupPlayer();
+  }
+
+  function toggleSave(slug) {
+    var s = savedList(), i = s.indexOf(slug);
+    if (i === -1) s.push(slug); else s.splice(i, 1);
+    saveMe({ saved: s }); lsDel("mm.saved");
+    var on = i === -1, b = $("#save");
+    if (b) { b.setAttribute("aria-pressed", String(on)); b.innerHTML = ICON.mark(on) + "<span>" + (on ? "Saved" : "Save") + "</span>"; }
+  }
+
+  function renderSaved() {
+    var xs = DATA.filter(function (x) { return isSaved(x.slug); });
+    view.innerHTML =
+      '<a class="back" href="#moves">' + ICON.back + "Moves</a>" +
+      '<div class="intro"><h1 class="h1">Saved moves</h1>' + (xs.length ? '<p class="lede">' + plural(xs.length, "move") + ", sorted by muscle.</p>" : "") + "</div>" +
+      (xs.length
+        ? '<div class="list">' + xs.map(function (x) { return rowHtml(x, true); }).join("") + "</div>"
+        : '<div class="empty"><p>Nothing saved yet. Open any move and tap <strong>Save</strong>. It shows up here.</p><a class="chip on" href="#moves">Pick a muscle</a></div>');
+  }
+
+  /* ---- Me ---- */
+  function renderMe(msg) {
+    var p = prof() || {}, had = !!prof();
+    function radios(name, opts, cur) {
+      return opts.map(function (o) {
+        return '<label class="opt"><input type="radio" name="' + name + '" value="' + o.id + '"' + (String(cur) === String(o.id) ? " checked" : "") + "><span>" + o.name + "</span></label>";
+      }).join("");
+    }
+    function checks(name, opts, cur) {
+      return opts.map(function (o) {
+        return '<label class="opt"><input type="checkbox" name="' + name + '" value="' + esc(o.id) + '"' + ((cur || []).indexOf(o.id) !== -1 ? " checked" : "") + "><span>" + o.name + "</span></label>";
+      }).join("");
+    }
+    var wk = weekPlan();
+    var planLine = WD.map(function (d, i) { return wk[i] ? '<span class="pill" style="' + tstyle(wk[i]) + '">' + d + " " + TYPES[wk[i]].short + "</span>" : ""; }).join("");
+    var html =
+      '<div class="intro"><h1 class="h1">' + (p.name ? esc(p.name) : "About you") + "</h1>" +
+      '<p class="lede">Your answers set your weekly plan and a starting weight for every move.</p></div>' +
+      (msg ? '<p class="donebadge" style="margin-bottom:16px">' + ICON.check + esc(msg) + "</p>" : "") +
+      '<form class="form" id="pf" novalidate>' +
+        '<div class="field"><label class="label" for="pf-name">Name</label><input class="in" id="pf-name" autocomplete="given-name" maxlength="40" value="' + esc(p.name || "") + '"></div>' +
+        '<div class="two">' +
+          '<div class="field"><label class="label" for="pf-h">Height (cm)</label><input class="in" id="pf-h" inputmode="numeric" placeholder="170" value="' + (p.height || "") + '"></div>' +
+          '<div class="field"><label class="label" for="pf-w">Weight (kg)</label><input class="in" id="pf-w" inputmode="decimal" placeholder="70" value="' + (p.weight || "") + '"></div>' +
+        "</div>" +
+        '<p class="hint">Your weight is used to guess starting weights. After you log a workout, the app goes by what you actually lifted.</p>' +
+        '<fieldset class="field"><legend class="label">Lifting experience</legend><div class="opts">' + radios("exp", EXP, p.exp || "new") + "</div></fieldset>" +
+        '<fieldset class="field"><legend class="label">Muscles you want to grow</legend><div class="opts">' + checks("focus", FOCUS, p.focus) + "</div>" +
+          '<p class="hint">Pick one or two. Your plan trains them more often.</p></fieldset>' +
+        '<fieldset class="field"><legend class="label">Workouts per week</legend><div class="opts">' + radios("days", [2, 3, 4, 5, 6].map(function (n) { return { id: n, name: String(n) }; }), p.days || 3) + "</div></fieldset>" +
+        '<fieldset class="field"><legend class="label">You usually train at</legend><div class="opts">' + radios("place", [{ id: "gym", name: "The gym" }, { id: "home", name: "Home" }], p.place || "gym") + "</div>" +
+          '<p class="hint">You can switch Home or Gym on any day.</p></fieldset>' +
+        '<fieldset class="field"><legend class="label">At home you have</legend><div class="opts">' + checks("kit", HOME_KIT, p.kit) + "</div>" +
+          '<p class="hint">Leave all off if you have no equipment. Home workouts then use body-weight moves.</p></fieldset>' +
+        '<p class="err" id="pf-err" hidden></p>' +
+        '<div class="btnrow">' + (had
+          ? '<button type="button" class="btn" data-act="save">Save</button><button type="button" class="btn ghost" data-act="plan">Save and make a new plan</button>'
+          : '<button type="button" class="btn wide" data-act="plan">Save and make my plan</button>') + "</div>" +
+      "</form>" +
+      '<section class="block"><h2 class="h2">Your week</h2>' +
+        (planLine ? '<div class="plansum">' + planLine + "</div>" : '<p class="muted">No workouts planned yet.</p>') +
+        (had ? "" : '<p class="hint" style="margin-top:8px">This is a starter plan. Save your details to get your own.</p>') +
+        '<p style="margin:10px 0 0"><a href="#calendar">Change days in the calendar</a></p></section>';
+    if (p.focus && p.focus.length) {
+      html += '<section class="block"><h2 class="h2">Best moves for your goals</h2><div class="stack">' + p.focus.map(function (fid) {
+        var f = FOCUS.filter(function (o) { return o.id === fid; })[0]; if (!f) return "";
+        var per = f.groups.length > 1 ? 2 : 3, xs = [];
+        f.groups.forEach(function (gid) { xs = xs.concat(ranked(BY_GROUP[gid], place()).slice(0, per)); });
+        return '<div><p class="label" style="margin:0 0 8px">For your ' + f.name.toLowerCase() + ' · <a href="#m-' + f.groups[0] + '">see all</a></p><div class="list">' + xs.map(function (x) { return rowHtml(x, false); }).join("") + "</div></div>";
+      }).join("") + "</div></section>";
+    }
+    html += '<section class="block"><h2 class="h2">Your data</h2><p class="muted" style="margin:0;max-width:60ch">' +
+      (Store.mode === "cloud"
+        ? "Your details and workouts are saved to your own Claude account. Only you can see them, on any device where you're signed in."
+        : "Your details and workouts are saved on this phone only. Nobody else can see them. If you clear your browser data, they're gone.") +
+      "</p></section>" + credits();
+    view.innerHTML = html;
+
+    $$("[data-act]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var err = $("#pf-err"), h = parseFloat($("#pf-h").value.replace(",", ".")), w = parseFloat($("#pf-w").value.replace(",", "."));
+        var problem = "";
+        if ($("#pf-h").value.trim() && !(h >= 100 && h <= 250)) problem = "Height should be in centimetres, between 100 and 250.";
+        else if ($("#pf-w").value.trim() && !(w >= 30 && w <= 300)) problem = "Weight should be in kilos, between 30 and 300.";
+        if (problem) { err.textContent = problem; err.hidden = false; return; }
+        function val(name) { var el = $('input[name="' + name + '"]:checked'); return el ? el.value : null; }
+        function vals(name) { return $$('input[name="' + name + '"]:checked').map(function (el) { return el.value; }); }
+        var np = {
+          name: $("#pf-name").value.trim().slice(0, 40), height: isFinite(h) ? Math.round(h) : null, weight: isFinite(w) ? Math.round(w * 10) / 10 : null,
+          exp: val("exp") || "new", focus: vals("focus"), days: +(val("days") || 3), place: val("place") || "gym", kit: vals("kit")
+        };
+        var patch = { profile: np };
+        var remake = b.getAttribute("data-act") === "plan";
+        if (remake) patch.week = makeWeek(np);
+        saveMe(patch);
+        renderMe(remake ? "Saved. Your new weekly plan is ready." : "Saved.");
+        window.scrollTo(0, 0);
+      });
+    });
+  }
+
+  /* ---- player: flips start/end photos like a GIF ---- */
+  function stopPlayer() { if (timer) { clearInterval(timer); timer = null; } }
+  function setupPlayer() {
+    var p = $("#player"), tag = $("#tag"), play = $("#play"), segs = $$("[data-fr]", p);
+    var frame = 0, playing = false, reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    function show(f) {
+      frame = f; p.setAttribute("data-frame", f); tag.textContent = f ? "End" : "Start";
+      segs.forEach(function (b) { b.setAttribute("aria-pressed", String(+b.getAttribute("data-fr") === f)); });
+    }
+    function setPlaying(v) {
+      playing = v; play.textContent = v ? "Pause" : "Play"; play.setAttribute("aria-pressed", String(v));
+      stopPlayer();
+      if (v) timer = setInterval(function () { show(frame ? 0 : 1); }, 900);
+    }
+    play.addEventListener("click", function () { setPlaying(!playing); });
+    $("#stage").addEventListener("click", function () { setPlaying(!playing); });
+    segs.forEach(function (b) { b.addEventListener("click", function () { setPlaying(false); show(+b.getAttribute("data-fr")); }); });
+    if (!reduce) {
+      Promise.all($$("img", p).map(function (im) { return im.decode ? im.decode().catch(function () {}) : null; }))
+        .then(function () { if (p.isConnected && !playing && frame === 0) setPlaying(true); });
+    }
+  }
+
+  /* ================= routing ================= */
+
+  function setTab(tab) {
+    ["today", "calendar", "moves", "me"].forEach(function (t) {
+      $("#tb-" + t).setAttribute("aria-current", t === tab ? "page" : "false");
+    });
+  }
+  function route(keepScroll) {
+    stopPlayer();
+    if (!DATA) return;
+    var h = location.hash.slice(1), tab = "today";
+    if (h === "calendar") { renderCalendar(); tab = "calendar"; }
+    else if (/^d-\d{4}-\d{2}-\d{2}$/.test(h) && !isNaN(pkey(h.slice(2)))) { renderDay(h.slice(2)); tab = h.slice(2) === today() ? "today" : "calendar"; }
+    else if (h === "moves") { renderMovesHome(); tab = "moves"; }
+    else if (h === "saved") { renderSaved(); tab = "moves"; }
+    else if (h.indexOf("m-") === 0 && BY_GROUP[h.slice(2)]) { renderGroup(h.slice(2)); tab = "moves"; }
+    else if (h.indexOf("x-") === 0 && BY_SLUG[h.slice(2)]) { renderMove(h.slice(2)); tab = "moves"; }
+    else if (h === "me") { renderMe(); tab = "me"; }
+    else renderToday();
+    setTab(tab);
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  // re-draw after account data arrives, unless the person is typing
+  function refresh() {
+    var a = document.activeElement;
+    if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+    route(true);
+  }
+  window.addEventListener("hashchange", function () { route(); });
+
+  Store.init();
+  Store.connect();
+  fetch("data.json")
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (d) {
+      DATA = d;
+      d.forEach(function (x) { BY_SLUG[x.slug] = x; (BY_GROUP[x.group] = BY_GROUP[x.group] || []).push(x); });
+      route();
+    })
+    .catch(function () {
+      view.innerHTML = location.protocol === "file:"
+        ? '<div class="intro"><h1 class="h1">Muscle Moves</h1></div><div class="empty"><p>This is the copy saved on your computer, and it can’t load the moves. Open the online app instead:</p>' +
+          '<a class="btn" href="https://claude.ai/artifact/5hwWd8UR3Hydsu4WkUfGx9">Open Muscle Moves</a></div>'
+        : '<div class="intro"><h1 class="h1">Muscle Moves</h1></div><div class="empty"><p>The exercise list didn’t load. Check your internet connection, then reload the page.</p></div>';
+    });
+})();
+</script>
+
+</body>
+</html>
