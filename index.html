@@ -259,6 +259,28 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .err { font-size: 14px; color: var(--t-chest); margin: 0; font-weight: 600; }
 .plansum { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* Day editing + sharing */
+.mv-btns { display: flex; align-items: center; gap: 6px; }
+.rm { display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: 999px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.rm .ic { width: 16px; height: 16px; }
+.addmv { display: grid; gap: 6px; margin-top: 16px; }
+.addrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
+.addrow .btn { min-height: 46px; }
+.sharebox { display: grid; gap: 6px; margin-top: 10px; }
+
+/* Avatar */
+.hello { display: flex; align-items: center; gap: 14px; }
+.hello > div { min-width: 0; }
+.av { display: inline-grid; place-items: center; flex: none; width: 58px; height: 58px; border-radius: 50%; overflow: hidden; background: var(--accent-soft); color: var(--accent); font-size: 32px; line-height: 1; text-decoration: none; }
+.av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.av.big { width: 88px; height: 88px; font-size: 48px; }
+.av .ini { font: 700 28px/1 var(--display); }
+.av.big .ini { font-size: 42px; }
+.avrow { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.opt.emo span { min-width: 48px; min-height: 48px; justify-content: center; padding: 0; font-size: 26px; }
+.filebtn { position: relative; overflow: hidden; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+
 /* Toast */
 .toast { position: fixed; z-index: 8; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); width: min(420px, calc(100% - 32px)); box-sizing: border-box; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: var(--bg); font-weight: 600; box-shadow: 0 6px 20px var(--press-shadow); }
 
@@ -330,7 +352,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     back:      { name: "Back day",     short: "Back",   parts: [["back", 4], ["biceps", 1]] },
     legs:      { name: "Leg day",      short: "Legs",   parts: [["quads", 2], ["hamstrings", 2], ["glutes", 1], ["calves", 1]] },
     shoulders: { name: "Shoulder day", short: "Shldr",  parts: [["shoulders", 4], ["abs", 1]] },
-    arms:      { name: "Arm day",      short: "Arms",   parts: [["biceps", 3], ["triceps", 3]] },
+    arms:      { name: "Arms & shoulders", short: "Arms", parts: [["biceps", 2], ["triceps", 2], ["shoulders", 2]] },
     abs:       { name: "Abs day",      short: "Abs",    parts: [["abs", 4]] },
     glutes:    { name: "Glute day",    short: "Glutes", parts: [["glutes", 3], ["hamstrings", 2]] },
     full:      { name: "Full body",    short: "Full",   parts: [["quads", 1], ["chest", 1], ["back", 1], ["hamstrings", 1], ["shoulders", 1], ["abs", 1]] }
@@ -346,6 +368,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   var MULT = { "new": 0.8, some: 1, year: 1.25 };
   var KB = [4, 6, 8, 10, 12, 14, 16, 20, 24, 28, 32];
   var DEFAULT_WEEK = ["chest", null, "legs", null, "back", null, null];
+  // shared workout links always open the public copy, which friends can reach
+  var PUBLIC_URL = "https://nadiakal12-sketch.github.io/muscle-moves/";
+  var AVATARS = ["💪", "🏋️‍♀️", "🔥", "👑", "💅", "🦋", "🐯", "🍑", "⚡", "🌸", "🦄", "🐱", "🍒", "🌟", "🥊", "🧘‍♀️"];
   var WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var WD_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
   var MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -356,6 +381,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     search: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
     check: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="M7.5 12.5l3 3 6-6.5" fill="none" style="stroke:var(--ok-ink)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     tick: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+    x: '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
     mark: function (on) {
       return '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.5h10a1 1 0 0 1 1 1V21l-6-4-6 4V4.5a1 1 0 0 1 1-1z" fill="' + (on ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>';
     }
@@ -493,20 +519,38 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   }
   function isSaved(slug) { return savedList().indexOf(slug) !== -1; }
 
-  // moves ranked for a place: ones that fit first, beginner-level first for new lifters, then the curated order
+  // can you do it there? At home: your gear. At the gym: gym gear or body weight (no band or ball needed)
+  function doable(x, where) { return where === "home" ? fitsHome(x) : (x.load.k !== "band" && x.load.k !== "ball"); }
+  // moves ranked for a place: doable first (gym gear before body weight at the gym),
+  // beginner-level first for new lifters, then the curated order
   function ranked(xs, where) {
     var e = expLevel();
     return xs.map(function (x, i) {
-      return { x: x, s: (fits(x, where) ? 0 : 100) + (e === "new" && x.level !== "beginner" ? 10 : 0) + i };
+      var s = i + (doable(x, where) ? 0 : 1000) + (where === "gym" && !isGym(x) ? 50 : 0) + (e === "new" && x.level !== "beginner" ? 4 : 0);
+      return { x: x, s: s };
     }).sort(function (a, b) { return a.s - b.s; }).map(function (o) { return o.x; });
   }
+  // a day's moves: no two look-alikes (same family), then hardest first:
+  // big multi-joint moves before single-joint ones, main muscle before helpers, abs last
   function pickMoves(type, where) {
-    var out = [];
-    TYPES[type].parts.forEach(function (p) {
-      ranked(BY_GROUP[p[0]], where).filter(function (x) { return out.indexOf(x.slug) === -1; })
-        .slice(0, p[1]).forEach(function (x) { out.push(x.slug); });
+    var picked = [], fams = {};
+    function taken(x) { return picked.some(function (p) { return p.x === x; }); }
+    TYPES[type].parts.forEach(function (part, pi) {
+      var list = ranked(BY_GROUP[part[0]], where), n = 0;
+      var passes = [
+        function (x) { return doable(x, where) && !(x.fam && fams[x.fam]); },
+        function (x) { return doable(x, where); },
+        function (x) { return !(x.fam && fams[x.fam]); },
+        function () { return true; }
+      ];
+      passes.forEach(function (ok) {
+        list.forEach(function (x) {
+          if (n < part[1] && !taken(x) && ok(x)) { picked.push({ x: x, pi: pi, o: picked.length }); n++; if (x.fam) fams[x.fam] = 1; }
+        });
+      });
     });
-    return out;
+    function key(p) { return (p.x.group === "abs" ? 2000 : 0) + (p.x.mechanic === "isolation" ? 1000 : 0) + p.pi * 50 + p.o; }
+    return picked.sort(function (a, b) { return key(a) - key(b); }).map(function (p) { return p.x.slug; });
   }
 
   // a weekly plan from the profile: focus muscles first (twice a week when there is one), then balance
@@ -544,7 +588,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   function dayMoves(k) {
     var r = rec(k), t = dayType(k);
     if (!t) return [];
-    return (r && r.moves && r.moves.length) ? r.moves.filter(function (s) { return BY_SLUG[s]; }) : pickMoves(t, dayWhere(k));
+    return (r && Array.isArray(r.moves)) ? r.moves.filter(function (s) { return BY_SLUG[s]; }) : pickMoves(t, dayWhere(k));
   }
   function hasLog(r) {
     var log = (r && r.log) || {};
@@ -554,7 +598,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     var r = clone(rec(k)) || {};
     if (r.type === undefined) r.type = dayType(k);
     if (!r.where) r.where = dayWhere(k);
-    if (r.type && !(r.moves && r.moves.length)) r.moves = pickMoves(r.type, r.where);
+    if (r.type && !Array.isArray(r.moves)) r.moves = pickMoves(r.type, r.where);
     fn(r);
     var id = monthId(k), m = clone(Store.get(id)) || {};
     m.days = m.days || {}; m.days[k.slice(8)] = r;
@@ -667,7 +711,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 
   function renderToday() {
     var k = today(), p = prof(), t = dayType(k), r = rec(k);
-    var html = '<div class="intro"><h1 class="h1">' + (p && p.name ? "Hey baddie, " + esc(p.name) : "Hey baddie") + '</h1><p class="lede">' + fmtDay(k) + "</p></div>";
+    var html = '<div class="intro hello"><a href="#me" aria-label="Your profile and avatar">' + avatarHtml(false) + "</a>" +
+      '<div><h1 class="h1">' + (p && p.name ? "Hey baddie, " + esc(p.name) : "Hey baddie") + '</h1><p class="lede" style="margin-top:4px">' + fmtDay(k) + "</p></div></div>";
     if (!p) {
       html += '<a class="card setup" href="#me"><span class="label">Start here</span><span class="setup-t">Tell us about you</span>' +
         '<span class="mv-sub">Add your name, weight and goals. You get a weekly plan and a starting weight for every move.</span>' + ICON.chev + "</a>";
@@ -784,11 +829,22 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
         return '<article class="mv">' +
           '<div class="mv-top"><img src="' + img(s, 0) + '" alt="" loading="lazy"><div><a class="mv-name" href="#x-' + s + '">' + esc(x.name) + "</a>" +
           '<div class="mv-sub">' + dose(x) + " · " + esc(equipLabel(x.equipment)) + (fits(x, where) ? "" : " · not " + where) + "</div></div>" +
-          (alts ? '<button type="button" class="swap" data-swap="' + i + '" aria-label="Swap ' + esc(x.name) + ' for another move">Swap</button>' : "") + "</div>" +
+          '<div class="mv-btns">' + (alts ? '<button type="button" class="swap" data-swap="' + i + '" aria-label="Swap ' + esc(x.name) + ' for another move">Swap</button>' : "") +
+          '<button type="button" class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(x.name) + '">' + ICON.x + "</button></div></div>" +
           '<p class="tip' + (a.warn ? " warn" : "") + '">' + esc(a.line) + "</p>" +
           '<div class="sets">' + rows + "</div>" +
           '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button></article>';
       }).join("") + "</div>" +
+      (moves.length ? "" : '<div class="empty" style="margin-top:12px"><p>No moves yet. Add one below.</p></div>') +
+      '<div class="addmv"><label class="label" for="addsel">Add a move</label><div class="addrow"><select class="sel" id="addsel"><option value="">Pick a move…</option>' +
+        GROUPS.map(function (g) {
+          return '<optgroup label="' + esc(g.name) + '">' + BY_GROUP[g.id].map(function (x) {
+            return '<option value="' + x.slug + '"' + (moves.indexOf(x.slug) !== -1 ? " disabled" : "") + ">" + esc(x.name) + (doable(x, where) ? "" : " (" + esc(equipLabel(x.equipment)) + ")") + "</option>";
+          }).join("") + "</optgroup>";
+        }).join("") +
+      '</select><button type="button" class="btn ghost" id="addbtn">Add</button></div></div>' +
+      (moves.length ? '<section class="block"><button type="button" class="btn ghost wide" id="share">Send this workout to a friend</button>' +
+        '<div class="sharebox" id="sharebox" hidden><label class="label" for="shareurl">Copy this link and send it</label><input class="in" id="shareurl" readonly></div></section>' : "") +
       '<section class="block"><label class="label" for="note">Notes</label><textarea class="ta" id="note" placeholder="How did it feel?" style="margin-top:6px">' + esc(r.note || "") + "</textarea></section>" +
       '<section class="block">' + (r.done
         ? '<p class="donebadge">' + ICON.check + "Done! It's marked on your calendar.</p>" + '<button type="button" class="linkbtn" id="undo" style="margin-top:10px">Not done after all</button>'
@@ -841,6 +897,22 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
         });
       });
     });
+    $$("[data-rm]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var i = +b.getAttribute("data-rm"), name = BY_SLUG[dayMoves(k)[i]].name;
+        editRec(k, function (rr) { rr.moves.splice(i, 1); });
+        renderDay(k, true); toast(name + " removed.");
+      });
+    });
+    var addbtn = $("#addbtn");
+    if (addbtn) addbtn.addEventListener("click", function () {
+      var v = $("#addsel").value;
+      if (!v) { toast("Pick a move first."); return; }
+      editRec(k, function (rr) { if (rr.moves.indexOf(v) === -1) rr.moves.push(v); });
+      renderDay(k, true); toast(BY_SLUG[v].name + " added.");
+    });
+    var sh = $("#share");
+    if (sh) sh.addEventListener("click", function () { shareWorkout(t, where, dayMoves(k)); });
     var note = $("#note");
     if (note) note.addEventListener("input", function () { var v = note.value; editRec(k, function (rr) { rr.note = v; }); });
     var done = $("#done");
@@ -850,6 +922,80 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     });
     var undo = $("#undo");
     if (undo) undo.addEventListener("click", function () { editRec(k, function (rr) { rr.done = false; }); renderDay(k); });
+  }
+
+  /* ---- avatar ---- */
+  function avatarHtml(big) {
+    var a = meDoc().avatar, p = prof(), cls = "av" + (big ? " big" : "");
+    if (a && a.t === "i" && /^data:image\/(jpeg|png);base64,[A-Za-z0-9+\/=]+$/.test(a.v)) return '<span class="' + cls + '"><img src="' + a.v + '" alt="Your avatar"></span>';
+    if (a && a.t === "e" && AVATARS.indexOf(a.v) !== -1) return '<span class="' + cls + '" aria-hidden="true">' + a.v + "</span>";
+    var ini = p && p.name ? p.name.charAt(0).toUpperCase() : "";
+    return '<span class="' + cls + '" aria-hidden="true">' + (ini ? '<span class="ini">' + esc(ini) + "</span>" : AVATARS[0]) + "</span>";
+  }
+  // square-crop a photo to 160 px so it stays small enough to save
+  function readPhoto(file, done) {
+    var url = URL.createObjectURL(file), im = new Image();
+    im.onload = function () {
+      var s = 160, c = document.createElement("canvas"), m = Math.min(im.naturalWidth, im.naturalHeight);
+      c.width = c.height = s;
+      c.getContext("2d").drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m, 0, 0, s, s);
+      URL.revokeObjectURL(url);
+      try { done(c.toDataURL("image/jpeg", 0.82)); } catch (e) { done(null); }
+    };
+    im.onerror = function () { URL.revokeObjectURL(url); done(null); };
+    im.src = url;
+  }
+
+  /* ---- sharing a workout by link: #w-<type>-<h|g>-<two base-36 digits per move> ---- */
+  function shareCode(type, where, moves) {
+    return "w-" + type + "-" + (where === "home" ? "h" : "g") + "-" + moves.map(function (s) {
+      var n = DATA.indexOf(BY_SLUG[s]).toString(36); return n.length < 2 ? "0" + n : n;
+    }).join("");
+  }
+  function parseShare(h) {
+    var m = /^w-([a-z]+)-([hg])-((?:[0-9a-z]{2}){1,20})$/.exec(h);
+    if (!m || !TYPES[m[1]]) return null;
+    var moves = [];
+    for (var i = 0; i < m[3].length; i += 2) {
+      var x = DATA[parseInt(m[3].substr(i, 2), 36)];
+      if (x && moves.indexOf(x.slug) === -1) moves.push(x.slug);
+    }
+    return moves.length ? { type: m[1], where: m[2] === "h" ? "home" : "gym", moves: moves } : null;
+  }
+  function shareWorkout(type, where, moves) {
+    var url = PUBLIC_URL + "#" + shareCode(type, where, moves);
+    var box = $("#sharebox"), inp = $("#shareurl");
+    function showBox() { if (box) { box.hidden = false; inp.value = url; inp.focus(); inp.select(); } }
+    if (navigator.share && location.hostname.indexOf("github.io") !== -1) {
+      navigator.share({ title: "Muscle Moves", text: "Try my " + TYPES[type].name + " workout:", url: url })
+        .catch(function (e) { if (!e || e.name !== "AbortError") { showBox(); toast("Copy the link below and send it."); } });
+      return;
+    }
+    showBox();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(url).then(function () { toast("Link copied. Paste it in WhatsApp."); }, function () { toast("Copy the link below and send it."); });
+    } else toast("Copy the link below and send it.");
+  }
+  function renderShared(s) {
+    var t0 = today(), tomorrow = dkey(addDays(pkey(t0), 1));
+    view.innerHTML =
+      '<div class="intro"><span class="label">A friend sent you a workout</span><h1 class="h1" style="margin-top:6px">' + TYPES[s.type].name + "</h1>" +
+      '<p class="lede">' + plural(s.moves.length, "move") + " · " + (s.where === "home" ? "home workout" : "gym workout") + ". Tap a move to see how it's done.</p></div>" +
+      '<div class="list">' + s.moves.map(function (slug) { return rowHtml(BY_SLUG[slug], true); }).join("") + "</div>" +
+      '<section class="block card stack"><button type="button" class="btn wide" id="sh-today">Do it today</button>' +
+      '<div class="field"><label class="label" for="sh-date">Or add it to another day</label><div class="addrow">' +
+      '<input class="in" type="date" id="sh-date" value="' + tomorrow + '" min="' + t0 + '"><button type="button" class="btn ghost" id="sh-day">Add</button></div></div></section>';
+    function addTo(k) {
+      editRec(k, function (rr) { rr.type = s.type; rr.where = s.where; rr.moves = s.moves.slice(); });
+      toast("Added to " + (k === t0 ? "today" : fmtShort(k)) + ".");
+      location.hash = "d-" + k;
+    }
+    $("#sh-today").addEventListener("click", function () { addTo(t0); });
+    $("#sh-day").addEventListener("click", function () {
+      var v = $("#sh-date").value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(v)) { toast("Pick a day first."); return; }
+      addTo(v);
+    });
   }
 
   /* ---- Moves ---- */
@@ -1005,6 +1151,14 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
       '<p class="lede">Your answers set your weekly plan and a starting weight for every move.</p></div>' +
       (msg ? '<p class="donebadge" style="margin-bottom:16px">' + ICON.check + esc(msg) + "</p>" : "") +
       '<form class="form" id="pf" novalidate>' +
+        '<fieldset class="field"><legend class="label">Your avatar</legend>' +
+          '<div class="avrow">' + avatarHtml(true) + '<div class="btnrow" style="align-items:center">' +
+            '<label class="btn ghost filebtn">Upload a photo<input type="file" id="avfile" accept="image/*"></label>' +
+            '<button type="button" class="linkbtn" id="avclear"' + (meDoc().avatar ? "" : " hidden") + ">Remove</button></div></div>" +
+          '<p class="hint">Or pick one:</p><div class="opts">' + AVATARS.map(function (e) {
+            var a = meDoc().avatar;
+            return '<label class="opt emo"><input type="radio" name="av" value="' + e + '"' + (a && a.t === "e" && a.v === e ? " checked" : "") + ' aria-label="Avatar ' + e + '"><span>' + e + "</span></label>";
+          }).join("") + "</div></fieldset>" +
         '<div class="field"><label class="label" for="pf-name">Name</label><input class="in" id="pf-name" autocomplete="given-name" maxlength="40" value="' + esc(p.name || "") + '"></div>' +
         '<div class="two">' +
           '<div class="field"><label class="label" for="pf-h">Height (cm)</label><input class="in" id="pf-h" inputmode="numeric" placeholder="170" value="' + (p.height || "") + '"></div>' +
@@ -1042,6 +1196,30 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
         : "Your details and workouts are saved on this phone only. Nobody else can see them. If you clear your browser data, they're gone.") +
       "</p></section>" + credits();
     view.innerHTML = html;
+
+    function refreshAvatar() {
+      var el = $(".av.big"); if (el) el.outerHTML = avatarHtml(true);
+      $("#avclear").hidden = !meDoc().avatar;
+    }
+    $$('input[name="av"]').forEach(function (r) {
+      r.addEventListener("change", function () { saveMe({ avatar: { t: "e", v: r.value } }); refreshAvatar(); });
+    });
+    $("#avfile").addEventListener("change", function () {
+      var f = this.files && this.files[0];
+      if (!f) return;
+      readPhoto(f, function (url) {
+        if (!url) { toast("That photo didn't work. Try another one."); return; }
+        saveMe({ avatar: { t: "i", v: url } });
+        $$('input[name="av"]').forEach(function (r) { r.checked = false; });
+        refreshAvatar(); toast("Photo saved.");
+      });
+      this.value = "";
+    });
+    $("#avclear").addEventListener("click", function () {
+      saveMe({ avatar: null });
+      $$('input[name="av"]').forEach(function (r) { r.checked = false; });
+      refreshAvatar();
+    });
 
     $$("[data-act]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -1107,6 +1285,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     else if (h.indexOf("m-") === 0 && BY_GROUP[h.slice(2)]) { renderGroup(h.slice(2)); tab = "moves"; }
     else if (h.indexOf("x-") === 0 && BY_SLUG[h.slice(2)]) { renderMove(h.slice(2)); tab = "moves"; }
     else if (h === "me") { renderMe(); tab = "me"; }
+    else if (h.indexOf("w-") === 0 && parseShare(h)) { renderShared(parseShare(h)); tab = "calendar"; }
     else renderToday();
     setTab(tab);
     if (!keepScroll) window.scrollTo(0, 0);
