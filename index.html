@@ -294,6 +294,17 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .finish { display: grid; justify-items: start; gap: 10px; padding-top: 8px; }
 @media (prefers-reduced-motion: reduce) { .thumb .t1 { animation: none; opacity: 0; } }
 
+/* Cheering coach */
+.coach { position: fixed; z-index: 7; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(74px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
+body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
+.coach-btn { pointer-events: auto; flex: none; width: 66px; height: 66px; padding: 0; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent-soft); overflow: hidden; cursor: pointer; box-shadow: 0 4px 14px var(--press-shadow); }
+.coach-btn svg { display: block; width: 100%; height: 100%; transform: translateY(4px) scale(1.08); }
+.coach-btn.hop { animation: hop .6s ease-out; }
+@keyframes hop { 0% { transform: translateY(0); } 30% { transform: translateY(-10px) rotate(-6deg); } 60% { transform: translateY(0); } 80% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
+.bubble { pointer-events: auto; position: relative; max-width: min(220px, calc(100vw - 110px)); margin-bottom: 34px; padding: 9px 30px 9px 12px; border-radius: 14px 14px 4px 14px; border: 2px solid var(--accent); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.3; box-shadow: 0 4px 14px var(--press-shadow); }
+.bubble-x { position: absolute; top: 2px; right: 4px; width: 24px; height: 24px; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .coach-btn.hop { animation: none; } }
+
 /* Avatar */
 .hello { display: flex; align-items: center; gap: 14px; }
 .hello > div { min-width: 0; }
@@ -335,6 +346,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     <a class="tb" id="tb-me" href="#me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Me</a>
   </div>
 </nav>
+
+<div class="coach" id="coach" hidden>
+  <div class="bubble" id="coach-say" role="status" hidden><span id="coach-text"></span><button type="button" class="bubble-x" id="coach-x" aria-label="Hide the coach">×</button></div>
+  <button type="button" class="coach-btn" id="coach-btn" aria-label="Your coach. Tap for a cheer."></button>
+</div>
 
 <div class="toast" id="toast" role="status" hidden></div>
 
@@ -396,6 +412,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   var DEFAULT_WEEK = ["chest", null, "legs", null, "back", null, null];
   // shared workout links always open the public copy, which friends can reach
   var PUBLIC_URL = "https://nadiakal12-sketch.github.io/muscle-moves/";
+  // the cheering coach: an original anime-style mascot drawn for this app
+  var COACH_SVG = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M22 62 L10 40 L28 44 L20 20 L40 32 L42 8 L56 28 L66 6 L74 28 L90 10 L90 34 L110 26 L100 48 L112 60 L96 62 Z" fill="#E2569A" stroke="#2A1620" stroke-width="3" stroke-linejoin="round"/><path d="M48 96 L48 106 L72 106 L72 96 Z" fill="#F8D3C0" stroke="#2A1620" stroke-width="3"/><path d="M26 120 C28 106 40 102 60 102 C80 102 92 106 94 120 Z" fill="#22141B" stroke="#2A1620" stroke-width="3"/><path d="M50 103 L60 113 L70 103" fill="none" stroke="#E2569A" stroke-width="3" stroke-linecap="round"/><path d="M30 58 C30 84 42 100 60 100 C78 100 90 84 90 58 C90 44 78 36 60 36 C42 36 30 44 30 58 Z" fill="#FFE3D6" stroke="#2A1620" stroke-width="3"/><path d="M29 53 C29 40 42 31 60 31 C78 31 91 40 91 53 C80 46 40 46 29 53 Z" fill="#E2569A" stroke="#2A1620" stroke-width="3" stroke-linejoin="round"/><path d="M29 50 C40 44 80 44 91 50 L91 58 C80 52 40 52 29 58 Z" fill="#FFFFFF" stroke="#2A1620" stroke-width="3" stroke-linejoin="round"/><path d="M30 53 C42 47.5 78 47.5 90 53" fill="none" stroke="#E2569A" stroke-width="3"/><ellipse cx="47" cy="69" rx="6.5" ry="8" fill="#3A1D4D" stroke="#2A1620" stroke-width="2"/><circle cx="44.5" cy="66" r="2.6" fill="#fff"/><circle cx="49" cy="72.5" r="1.3" fill="#fff"/><path d="M38 59 L54 61" stroke="#2A1620" stroke-width="3" stroke-linecap="round"/><path d="M66 70 C69 65 77 65 80 70" fill="none" stroke="#2A1620" stroke-width="3.2" stroke-linecap="round"/><path d="M66 60 L82 58" stroke="#2A1620" stroke-width="3" stroke-linecap="round"/><ellipse cx="41" cy="80" rx="5" ry="2.6" fill="#FF8FB8" opacity=".7"/><ellipse cx="80" cy="80" rx="5" ry="2.6" fill="#FF8FB8" opacity=".7"/><path d="M52 82 C54 92 66 92 68 82 Z" fill="#7A1E3A" stroke="#2A1620" stroke-width="2.6" stroke-linejoin="round"/><path d="M53.5 83 L66.5 83 L65.5 85.5 L54.5 85.5 Z" fill="#fff"/><path d="M56 89.5 C58 87.5 62 87.5 64 89.5" fill="#FF8FB8"/><path d="M84 116 C90 108 95 100 99 91" fill="none" stroke="#2A1620" stroke-width="12" stroke-linecap="round"/><path d="M84 116 C90 108 95 100 99 91" fill="none" stroke="#FFE3D6" stroke-width="6.5" stroke-linecap="round"/><path d="M82 120 C84 112 86 108 90 104" fill="none" stroke="#2A1620" stroke-width="13" stroke-linecap="round"/><path d="M82 120 C84 112 86 108 90 104" fill="none" stroke="#22141B" stroke-width="8" stroke-linecap="round"/><rect x="89" y="70" width="22" height="21" rx="7" fill="#FFE3D6" stroke="#2A1620" stroke-width="3"/><path d="M95 70.5 V77 M100.5 70.5 V77 M106 70.5 V77" stroke="#2A1620" stroke-width="2" stroke-linecap="round"/><path d="M89.5 80 C93 79 97 81 98 85" fill="none" stroke="#2A1620" stroke-width="2.2" stroke-linecap="round"/><path d="M14 82 L16 88 L22 90 L16 92 L14 98 L12 92 L6 90 L12 88 Z" fill="#FFC83D" stroke="#2A1620" stroke-width="1.5" stroke-linejoin="round"/><path d="M110 46 L111.5 50 L115.5 51.5 L111.5 53 L110 57 L108.5 53 L104.5 51.5 L108.5 50 Z" fill="#FFC83D" stroke="#2A1620" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var AVATARS = ["💪", "🏋️‍♀️", "🔥", "👑", "💅", "🦋", "🐯", "🍑", "⚡", "🌸", "🦄", "🐱", "🍒", "🌟", "🥊", "🧘‍♀️"];
   var WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var WD_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -1237,6 +1255,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
             var a = meDoc().avatar;
             return '<label class="opt emo"><input type="radio" name="av" value="' + e + '"' + (a && a.t === "e" && a.v === e ? " checked" : "") + ' aria-label="Avatar ' + e + '"><span>' + e + "</span></label>";
           }).join("") + "</div></fieldset>" +
+        '<fieldset class="field"><legend class="label">Your coach</legend><div class="opts"><label class="opt"><input type="checkbox" id="coach-on"' + (coachOn() ? " checked" : "") + "><span>Show my cheering coach</span></label></div>" +
+          '<p class="hint">Your coach pops up on Today and during workouts. Tap them for a cheer.</p></fieldset>' +
         '<div class="field"><label class="label" for="pf-name">Name</label><input class="in" id="pf-name" autocomplete="given-name" maxlength="40" value="' + esc(p.name || "") + '"></div>' +
         '<div class="two">' +
           '<div class="field"><label class="label" for="pf-h">Height (cm)</label><input class="in" id="pf-h" inputmode="numeric" placeholder="170" value="' + (p.height || "") + '"></div>' +
@@ -1281,6 +1301,10 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
       $("#avclear").hidden = !a;
       if ($("#animebox")) $("#animebox").hidden = !(a && a.t === "i");
     }
+    $("#coach-on").addEventListener("change", function () {
+      lsSet("mm.coach", this.checked ? "on" : "off");
+      toast(this.checked ? "Your coach is back!" : "Coach hidden.");
+    });
     var prevAv = null, ab = $("#avanime");
     if (ab) ab.addEventListener("click", function () {
       ab.disabled = true; ab.textContent = "Making you anime…";
@@ -1379,6 +1403,9 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
         rerender();
       });
     });
+    $$('[data-f="r"]').forEach(function (inp) {
+      inp.addEventListener("change", function () { if (parseFloat(inp.value) > 0) cheer(pick(SET_CHEERS)); });
+    });
     $$("[data-f]").forEach(function (inp) {
       inp.addEventListener("input", function () {
         var s = inp.getAttribute("data-s"), j = +inp.getAttribute("data-j"), f = inp.getAttribute("data-f");
@@ -1428,7 +1455,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     setupPlayer();
     bindLogInputs(k, function () { renderGo(k); });
     keepAwake(true);
-    function go(n) { goStep[k] = n; lsSet("mm.step." + k, n); renderGo(k); window.scrollTo(0, 0); }
+    function go(n) { goStep[k] = n; lsSet("mm.step." + k, n); renderGo(k); window.scrollTo(0, 0); coachFor("go-" + k); }
     $("#goprev").addEventListener("click", function () { if (i > 0) go(i - 1); });
     $("#gonext").addEventListener("click", function () {
       if (!last) { go(i + 1); return; }
@@ -1475,6 +1502,55 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     }
   }
 
+  /* ================= cheering coach ================= */
+
+  var CHEERS = [
+    "Let's go, baddie!", "One more rep. You've got this!", "Strong looks good on you.",
+    "You showed up. That's the hardest part.", "Breathe out on the hard part!", "Form first, ego second.",
+    "Yesterday's you would be jealous.", "Sip some water, then back to it!", "Slow and controlled. That's how muscles grow.",
+    "You're literally glowing right now.", "Main character energy only.", "Nobody's stopping you today."
+  ];
+  var SET_CHEERS = ["Nice set!", "Clean reps!", "Yesss! On to the next set.", "That's how it's done.", "Look at you go!"];
+  var coachTimer = null, lastCheer = "";
+  function coachOn() { return lsGet("mm.coach") !== "off"; }
+  function pick(list) {
+    var c = list[Math.floor(Math.random() * list.length)];
+    if (c === lastCheer && list.length > 1) c = list[(list.indexOf(c) + 1) % list.length];
+    return c;
+  }
+  function cheer(text) {
+    var box = $("#coach");
+    if (box.hidden) return;
+    lastCheer = text;
+    $("#coach-text").textContent = text;
+    $("#coach-say").hidden = false;
+    var b = $("#coach-btn"); b.classList.remove("hop"); void b.offsetWidth; b.classList.add("hop");
+    clearTimeout(coachTimer);
+    coachTimer = setTimeout(function () { $("#coach-say").hidden = true; }, 5000);
+  }
+  // show the coach on Today and during a workout, with a cheer that fits the moment
+  function coachFor(h) {
+    var box = $("#coach"), k = today();
+    var show = coachOn() && (h === "" || /^go-/.test(h) || /^fin-/.test(h));
+    box.hidden = !show;
+    if (!show) { $("#coach-say").hidden = true; return; }
+    if (h === "") {
+      var t = dayType(k), r = rec(k);
+      cheer(r && r.done ? "Workout done today. Proud of you!" : t ? "It's " + TYPES[t].name.toLowerCase() + "! Let's get it." : "Rest day! Muscles grow while you chill.");
+    } else if (/^fin-/.test(h)) {
+      cheer("Told you you'd crush it!");
+    } else {
+      var dk = h.slice(3), n = dayMoves(dk).length, i = goStep[dk] || 0;
+      cheer(i === 0 ? "First move! Warm up and take it easy." : i === n - 1 ? "Last move! Finish strong!" : i === Math.floor(n / 2) ? "Halfway there. Don't stop now!" : pick(CHEERS));
+    }
+  }
+  $("#coach-btn").innerHTML = COACH_SVG;
+  $("#coach-btn").addEventListener("click", function () { cheer(pick(CHEERS)); });
+  $("#coach-x").addEventListener("click", function () {
+    lsSet("mm.coach", "off"); $("#coach").hidden = true;
+    toast("Coach hidden. You can bring them back in Me.");
+  });
+
   /* ================= routing ================= */
 
   function setTab(tab) {
@@ -1499,6 +1575,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     else if (/^fin-\d{4}-\d{2}-\d{2}$/.test(h)) { renderFinish(h.slice(4)); tab = "today"; }
     else renderToday();
     setTab(tab);
+    document.body.classList.toggle("in-go", /^go-/.test(h));
+    coachFor(h);
     if (!keepScroll) window.scrollTo(0, 0);
   }
   // re-draw after account data arrives, unless the person is typing
