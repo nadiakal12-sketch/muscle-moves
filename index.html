@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Muscle Moves">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#F2F4F6" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0E1114" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FBF1F5" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#160D12" media="(prefers-color-scheme: dark)">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="manifest" href="manifest.json">
@@ -25,8 +25,8 @@ body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[h
 /* Layout: phone-first single column; slim sticky top bar (brand + where data is saved); fixed bottom tab bar
    (Today · Calendar · Moves · Me); views swap by #hash. Day types are colour-coded like gym weight plates. */
 :root {
-  --bg: #F2F4F6; --surface: #FFFFFF; --ink: #13171C; --muted: #59636F; --line: #DCE1E6; --chip: #E7EBEF; --field: #F6F8FA;
-  --accent: #1D52D1; --accent-ink: #FFFFFF; --accent-soft: #E2E9FB;
+  --bg: #FBF1F5; --surface: #FFFFFF; --ink: #22141B; --muted: #6E5762; --line: #EED9E3; --chip: #F7E4EC; --field: #FDF6F9;
+  --accent: #CC2E78; --accent-ink: #FFFFFF; --accent-soft: #FCE1ED;
   --ok: #1E8A4C; --ok-ink: #FFFFFF; --ok-soft: #E1F3E8;
   --stage: #1A1D21; --on-stage: #FFFFFF; --tag-bg: rgba(0,0,0,.58); --press-shadow: rgba(0,0,0,.14);
   --t-chest: #D63F47; --t-back: #2C64D8; --t-legs: #E2AC00; --t-shoulders: #2A9A5E; --t-arms: #8255D8;
@@ -36,16 +36,16 @@ body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[h
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0E1114; --surface: #171B20; --ink: #ECEFF3; --muted: #9AA4B0; --line: #2A3139; --chip: #232A32; --field: #1E242A;
-    --accent: #7096FF; --accent-ink: #0A1024; --accent-soft: #1B2643;
+    --bg: #160D12; --surface: #21151B; --ink: #F7ECF1; --muted: #BBA2AE; --line: #3C2933; --chip: #301F28; --field: #281A21;
+    --accent: #FF7DB8; --accent-ink: #2B0717; --accent-soft: #3D1A2B;
     --ok: #3DBA72; --ok-ink: #04140A; --ok-soft: #12291C;
     --stage: #08090B; --press-shadow: rgba(0,0,0,.5); --t-full: #7A8796;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0E1114; --surface: #171B20; --ink: #ECEFF3; --muted: #9AA4B0; --line: #2A3139; --chip: #232A32; --field: #1E242A;
-  --accent: #7096FF; --accent-ink: #0A1024; --accent-soft: #1B2643;
+  --bg: #160D12; --surface: #21151B; --ink: #F7ECF1; --muted: #BBA2AE; --line: #3C2933; --chip: #301F28; --field: #281A21;
+  --accent: #FF7DB8; --accent-ink: #2B0717; --accent-soft: #3D1A2B;
   --ok: #3DBA72; --ok-ink: #04140A; --ok-soft: #12291C;
   --stage: #08090B; --press-shadow: rgba(0,0,0,.5); --t-full: #7A8796;
   color-scheme: dark;
