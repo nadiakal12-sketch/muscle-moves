@@ -22,6 +22,8 @@ body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[h
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap">
 <style>
+/* Title font: "Jujutsu Kaisen" by FontGet.com (free for personal or commercial use; credit FontGet.com) */
+@font-face { font-family: "Jujutsu Kaisen"; src: url("fonts/jjk.ttf") format("truetype"); font-weight: 400; font-style: normal; font-display: swap; }
 /* Layout: phone-first single column; slim sticky top bar (brand + where data is saved); fixed bottom tab bar
    (Today · Calendar · Moves · Me); views swap by #hash. Day types are colour-coded like gym weight plates. */
 :root {
@@ -32,6 +34,7 @@ body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[h
   --t-chest: #D63F47; --t-back: #2C64D8; --t-legs: #E2AC00; --t-shoulders: #2A9A5E; --t-arms: #8255D8;
   --t-abs: #E0721F; --t-glutes: #C43A8B; --t-full: #46525F; --t-on: #FFFFFF; --t-on-dark: #241B00;
   --display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --title: "Jujutsu Kaisen", "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
   --body: "Barlow", system-ui, -apple-system, "Segoe UI", sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -63,7 +66,7 @@ button { font-family: var(--body); }
 /* Top bar */
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
 .barin { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
-.brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 700 21px/1 var(--display); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); text-decoration: none; white-space: nowrap; }
+.brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 400 21px/1 var(--title); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .brand svg { width: 24px; height: 24px; color: var(--accent); flex: none; }
 .sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
@@ -80,8 +83,8 @@ button { font-family: var(--body); }
 
 /* Shared type */
 .main { padding-top: 14px; padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-.h1 { font: 700 clamp(32px, 8.5vw, 46px)/1 var(--display); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; margin: 0; }
-.h2 { font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; margin: 0 0 12px; }
+.h1 { font: 400 clamp(32px, 8.5vw, 46px)/1 var(--title); text-transform: uppercase; letter-spacing: .01em; text-wrap: balance; margin: 0; }
+.h2 { font: 400 22px/1.1 var(--title); text-transform: uppercase; letter-spacing: .03em; margin: 0 0 12px; }
 .lede { color: var(--muted); margin: 8px 0 0; max-width: 60ch; }
 .label { font-size: 12px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
 .back { display: inline-flex; align-items: center; gap: 2px; min-height: 36px; color: var(--muted); text-decoration: none; font-weight: 600; font-size: 15px; margin-left: -4px; }
@@ -122,10 +125,10 @@ span.chip { cursor: default; }
 /* Today */
 .setup { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 4px 12px; color: inherit; text-decoration: none; background: var(--accent-soft); border-color: transparent; margin-bottom: 14px; }
 .setup .ic { grid-row: 1 / span 3; grid-column: 2; color: var(--accent); }
-.setup-t { font: 700 22px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.setup-t { font: 400 22px/1.1 var(--title); text-transform: uppercase; letter-spacing: .02em; }
 .today { display: grid; gap: 12px; border-top: 6px solid var(--tc, var(--line)); }
 .today-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-.tname { font: 700 34px/1 var(--display); text-transform: uppercase; letter-spacing: .01em; margin: 0; }
+.tname { font: 400 34px/1 var(--title); text-transform: uppercase; letter-spacing: .01em; margin: 0; }
 .mini { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
 .mini li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 10px; align-items: baseline; padding: 9px 0; border-top: 1px solid var(--line); }
 .mini a { color: var(--ink); text-decoration: none; font-weight: 600; line-height: 1.25; }
@@ -146,7 +149,7 @@ span.chip { cursor: default; }
 
 /* Calendar */
 .cal-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 14px 0 10px; }
-.cal-title { font: 700 24px/1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.cal-title { font: 400 24px/1 var(--title); text-transform: uppercase; letter-spacing: .03em; }
 .navbtn { display: inline-grid; place-items: center; width: 42px; height: 42px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--ink); cursor: pointer; }
 .cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
 .cal-wd { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); text-align: center; font-weight: 600; padding-bottom: 2px; }
@@ -200,7 +203,7 @@ span.chip { cursor: default; }
 .tile { display: flex; flex-direction: column; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; color: inherit; text-decoration: none; }
 .tile img { display: block; width: 100%; max-width: 100%; aspect-ratio: 4 / 3; object-fit: cover; background: var(--stage); }
 .tile .t { display: grid; gap: 2px; padding: 10px 12px 12px; }
-.tn { font: 700 20px/1.05 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.tn { font: 400 20px/1.05 var(--title); text-transform: uppercase; letter-spacing: .02em; }
 .th { font-size: 13px; line-height: 1.3; color: var(--muted); }
 .tc { font-size: 12px; font-weight: 600; color: var(--accent); margin-top: 4px; }
 .list { display: grid; gap: 8px; }
@@ -240,7 +243,7 @@ span.chip { cursor: default; }
 .steps li::before { content: counter(s); font: 700 20px/1.25 var(--display); color: var(--accent); }
 .next { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 32px; padding: 14px 16px; border-radius: 10px; background: var(--accent-soft); color: var(--ink); text-decoration: none; }
 .next .ic { color: var(--accent); }
-.nname { display: block; font: 700 21px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; margin-top: 2px; }
+.nname { display: block; font: 400 21px/1.1 var(--title); text-transform: uppercase; letter-spacing: .02em; margin-top: 2px; }
 .nlabel { color: var(--accent); }
 
 /* Me form */
@@ -717,6 +720,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   }
   function credits() {
     return '<footer class="foot"><p>Moves and photos come from <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a>, a free public-domain exercise collection.</p>' +
+      '<p>Title font: <a href="https://www.fontget.com/font/jujutsu-kaisen/" target="_blank" rel="noopener">Jujutsu Kaisen font from FontGet.com</a>. Anime avatars: <a href="https://github.com/TachibanaYoshino/AnimeGANv2" target="_blank" rel="noopener">AnimeGANv2</a> (non-commercial use).</p>' +
       "<p>Weights and reps are general starting points. Stop if something hurts, and ask a trainer or doctor if you're unsure.</p></footer>";
   }
   function weekStart(d) { return addDays(d, -wdi(d)); }
@@ -932,18 +936,93 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     var ini = p && p.name ? p.name.charAt(0).toUpperCase() : "";
     return '<span class="' + cls + '" aria-hidden="true">' + (ini ? '<span class="ini">' + esc(ini) + "</span>" : AVATARS[0]) + "</span>";
   }
-  // square-crop a photo to 160 px so it stays small enough to save
+  // square-crop a photo; keep a 384 px copy while the app is open (for the anime look) and save 192 px
+  var lastPhoto = null;
+  function shrink(c) {
+    var s = document.createElement("canvas"); s.width = s.height = 192;
+    s.getContext("2d").drawImage(c, 0, 0, 192, 192);
+    return s.toDataURL("image/jpeg", 0.84);
+  }
   function readPhoto(file, done) {
     var url = URL.createObjectURL(file), im = new Image();
     im.onload = function () {
-      var s = 160, c = document.createElement("canvas"), m = Math.min(im.naturalWidth, im.naturalHeight);
-      c.width = c.height = s;
-      c.getContext("2d").drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m, 0, 0, s, s);
+      var c = document.createElement("canvas"), m = Math.min(im.naturalWidth, im.naturalHeight);
+      c.width = c.height = 384;
+      c.getContext("2d").drawImage(im, (im.naturalWidth - m) / 2, (im.naturalHeight - m) / 2, m, m, 0, 0, 384, 384);
       URL.revokeObjectURL(url);
-      try { done(c.toDataURL("image/jpeg", 0.82)); } catch (e) { done(null); }
+      try { var out = shrink(c); lastPhoto = c; done(out); } catch (e) { done(null); }
     };
     im.onerror = function () { URL.revokeObjectURL(url); done(null); };
     im.src = url;
+  }
+
+  /* ---- photo -> anime look (AnimeGANv2, runs on the phone; free for non-commercial use) ---- */
+  var CAN_ANIME = !(window.claude && window.claude.use);   // the Claude page can't load the AI engine
+  var ORT_SRC = "https://cdn.jsdelivr.net/npm/onnxruntime-web@1.17.3/dist/ort.min.js";
+  var animeSess = null;
+  function loadScript(src) {
+    return new Promise(function (res, rej) { var s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
+  }
+  function animeModel() {
+    if (!animeSess) {
+      animeSess = (window.ort ? Promise.resolve() : loadScript(ORT_SRC)).then(function () {
+        window.ort.env.wasm.numThreads = 1;
+        return window.ort.InferenceSession.create("ai/animegan.onnx", { executionProviders: ["wasm"] });
+      });
+      animeSess.catch(function () { animeSess = null; });
+    }
+    return animeSess;
+  }
+  function photoCanvas() {
+    if (lastPhoto) return Promise.resolve(lastPhoto);
+    var a = meDoc().avatar;
+    if (!a || a.t !== "i") return Promise.reject(new Error("no photo"));
+    return new Promise(function (res, rej) {
+      var im = new Image();
+      im.onload = function () { var c = document.createElement("canvas"); c.width = c.height = 384; c.getContext("2d").drawImage(im, 0, 0, 384, 384); res(c); };
+      im.onerror = rej; im.src = a.v;
+    });
+  }
+  function animeify(src) {
+    return animeModel().then(function (sess) {
+      var S = 384, c = document.createElement("canvas"); c.width = c.height = S;
+      var ctx = c.getContext("2d"); ctx.drawImage(src, 0, 0, S, S);
+      var d = ctx.getImageData(0, 0, S, S).data, f = new Float32Array(S * S * 3);
+      for (var i = 0, j = 0; i < d.length; i += 4) { f[j++] = d[i] / 127.5 - 1; f[j++] = d[i + 1] / 127.5 - 1; f[j++] = d[i + 2] / 127.5 - 1; }
+      var feeds = {}; feeds[sess.inputNames[0]] = new window.ort.Tensor("float32", f, [1, S, S, 3]);
+      return sess.run(feeds).then(function (out) {
+        var y = out[sess.outputNames[0]].data, o = ctx.createImageData(S, S);
+        for (var i = 0, j = 0; i < o.data.length; i += 4) {
+          o.data[i] = (y[j++] + 1) * 127.5; o.data[i + 1] = (y[j++] + 1) * 127.5; o.data[i + 2] = (y[j++] + 1) * 127.5; o.data[i + 3] = 255;
+        }
+        ctx.putImageData(o, 0, 0);
+        return inkUp(c);
+      });
+    });
+  }
+  // stronger anime finish: punchier colour plus dark ink outlines along strong edges
+  function inkUp(src) {
+    var S = src.width, c = document.createElement("canvas"); c.width = c.height = S;
+    var x = c.getContext("2d");
+    x.filter = "saturate(1.6) contrast(1.12) brightness(1.04)"; x.drawImage(src, 0, 0); x.filter = "none";
+    var id = x.getImageData(0, 0, S, S), p = id.data, g = new Float32Array(S * S), b = new Float32Array(S * S), i, yy, xx;
+    for (i = 0; i < S * S; i++) g[i] = 0.299 * p[i * 4] + 0.587 * p[i * 4 + 1] + 0.114 * p[i * 4 + 2];
+    for (yy = 1; yy < S - 1; yy++) for (xx = 1; xx < S - 1; xx++) {
+      i = yy * S + xx;
+      b[i] = (g[i - S - 1] + g[i - S] + g[i - S + 1] + g[i - 1] + g[i] + g[i + 1] + g[i + S - 1] + g[i + S] + g[i + S + 1]) / 9;
+    }
+    for (yy = 2; yy < S - 2; yy++) for (xx = 2; xx < S - 2; xx++) {
+      i = yy * S + xx;
+      var gx = -b[i - S - 1] - 2 * b[i - 1] - b[i + S - 1] + b[i - S + 1] + 2 * b[i + 1] + b[i + S + 1];
+      var gy = -b[i - S - 1] - 2 * b[i - S] - b[i - S + 1] + b[i + S - 1] + 2 * b[i + S] + b[i + S + 1];
+      var m = Math.sqrt(gx * gx + gy * gy);
+      if (m > 70) {
+        var a = Math.min(1, (m - 70) / 70) * 0.85;
+        p[i * 4] = p[i * 4] * (1 - a) + 30 * a; p[i * 4 + 1] = p[i * 4 + 1] * (1 - a) + 18 * a; p[i * 4 + 2] = p[i * 4 + 2] * (1 - a) + 26 * a;
+      }
+    }
+    x.putImageData(id, 0, 0);
+    return c;
   }
 
   /* ---- sharing a workout by link: #w-<type>-<h|g>-<two base-36 digits per move> ---- */
@@ -1149,6 +1228,11 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
           '<div class="avrow">' + avatarHtml(true) + '<div class="btnrow" style="align-items:center">' +
             '<label class="btn ghost filebtn">Upload a photo<input type="file" id="avfile" accept="image/*"></label>' +
             '<button type="button" class="linkbtn" id="avclear"' + (meDoc().avatar ? "" : " hidden") + ">Remove</button></div></div>" +
+          (CAN_ANIME
+            ? '<div class="anime" id="animebox"' + (meDoc().avatar && meDoc().avatar.t === "i" ? "" : " hidden") + '><div class="btnrow" style="align-items:center">' +
+                '<button type="button" class="btn" id="avanime">Make it anime ✨</button><button type="button" class="linkbtn" id="avundo" hidden>Undo</button></div>' +
+                '<p class="hint">Turns your photo into an anime-movie look. It happens on your phone, so your photo isn\'t uploaded anywhere. The first time takes a little longer.</p></div>'
+            : '<p class="hint">Tip: "Make it anime" for photos works in the friends\' link of the app.</p>') +
           '<p class="hint">Or pick one:</p><div class="opts">' + AVATARS.map(function (e) {
             var a = meDoc().avatar;
             return '<label class="opt emo"><input type="radio" name="av" value="' + e + '"' + (a && a.t === "e" && a.v === e ? " checked" : "") + ' aria-label="Avatar ' + e + '"><span>' + e + "</span></label>";
@@ -1193,8 +1277,25 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 
     function refreshAvatar() {
       var el = $(".av.big"); if (el) el.outerHTML = avatarHtml(true);
-      $("#avclear").hidden = !meDoc().avatar;
+      var a = meDoc().avatar;
+      $("#avclear").hidden = !a;
+      if ($("#animebox")) $("#animebox").hidden = !(a && a.t === "i");
     }
+    var prevAv = null, ab = $("#avanime");
+    if (ab) ab.addEventListener("click", function () {
+      ab.disabled = true; ab.textContent = "Making you anime…";
+      photoCanvas().then(animeify).then(function (c) {
+        prevAv = meDoc().avatar;
+        saveMe({ avatar: { t: "i", v: shrink(c) } });
+        refreshAvatar(); $("#avundo").hidden = false; toast("Anime you is ready ✨");
+      }).catch(function () {
+        toast("That didn't work. Check your internet and try again.");
+      }).then(function () { ab.disabled = false; ab.textContent = "Make it anime ✨"; });
+    });
+    if ($("#avundo")) $("#avundo").addEventListener("click", function () {
+      if (prevAv) { saveMe({ avatar: prevAv }); prevAv = null; refreshAvatar(); }
+      this.hidden = true;
+    });
     $$('input[name="av"]').forEach(function (r) {
       r.addEventListener("change", function () { saveMe({ avatar: { t: "e", v: r.value } }); refreshAvatar(); });
     });

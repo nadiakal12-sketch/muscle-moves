@@ -1,0 +1,2 @@
+jjk.ttf = "Jujutsu Kaisen" font from FontGet.com (https://www.fontget.com/font/jujutsu-kaisen/).
+License note in the download: "100% free. You can use it for personal or commercial purposes." Credit FontGet.com when distributing.

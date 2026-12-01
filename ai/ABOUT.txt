@@ -1,0 +1,3 @@
+animegan.onnx = AnimeGANv2 "Shinkai_53" model by Xin Chen (TachibanaYoshino)
+https://github.com/TachibanaYoshino/AnimeGANv2 (pb_and_onnx_model/Shinkai_53.onnx)
+License: free for non-commercial use only. Muscle Moves is a free, non-commercial app.
