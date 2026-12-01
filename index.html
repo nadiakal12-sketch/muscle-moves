@@ -91,7 +91,7 @@ button { font-family: var(--body); }
 .small { font-size: 13px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
 .stack { display: grid; gap: 12px; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font: 600 16px var(--body); text-decoration: none; cursor: pointer; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; box-sizing: border-box; min-height: 48px; padding: 0 20px; border-radius: 12px; border: 0; background: var(--accent); color: var(--accent-ink); font: 600 16px var(--body); text-decoration: none; cursor: pointer; }
 .btn.ghost { background: transparent; color: var(--accent); box-shadow: inset 0 0 0 1.5px var(--accent); }
 .btn.wide { width: 100%; }
 .btnrow { display: flex; flex-wrap: wrap; gap: 10px; }
@@ -267,6 +267,29 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .addrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: center; }
 .addrow .btn { min-height: 46px; }
 .sharebox { display: grid; gap: 6px; margin-top: 10px; }
+
+/* Step-by-step workout */
+.startrow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.startrow .btn { padding: 0 10px; }
+.startbox { display: grid; gap: 8px; margin-top: 16px; }
+.thumb { position: relative; display: block; width: 72px; height: 48px; border-radius: 6px; overflow: hidden; background: var(--stage); }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.thumb .t1 { animation: flip 1.8s steps(1) infinite; }
+@keyframes flip { 0% { opacity: 0; } 50% { opacity: 1; } }
+.vidlink { flex-basis: 100%; font-size: 14px; font-weight: 600; color: var(--accent); }
+.gohead { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.progline { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 6px; }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.dots i { width: 18px; height: 6px; border-radius: 3px; background: var(--chip); }
+.dots i.past { background: var(--ok); }
+.dots i.cur { background: var(--accent); }
+.how { margin-top: 20px; border-top: 1px solid var(--line); }
+.how summary { cursor: pointer; padding: 14px 0; font: 700 20px/1.1 var(--display); text-transform: uppercase; letter-spacing: .03em; }
+.how .steps { padding-bottom: 8px; }
+.gonav { position: sticky; z-index: 3; bottom: calc(62px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 10px; margin-top: 18px; padding-block: 10px; background: var(--bg); }
+.btn[disabled] { opacity: .4; pointer-events: none; }
+.finish { display: grid; justify-items: start; gap: 10px; padding-top: 8px; }
+@media (prefers-reduced-motion: reduce) { .thumb .t1 { animation: none; opacity: 0; } }
 
 /* Avatar */
 .hello { display: flex; align-items: center; gap: 14px; }
@@ -733,7 +756,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
         }).join("") + "</ol>" +
         (r && r.done
           ? '<p class="donebadge">' + ICON.check + "Done today. Nice work!</p>" + '<a class="btn ghost" href="#d-' + k + '">See your log</a>'
-          : '<a class="btn wide" href="#d-' + k + '">Start workout</a>') +
+          : '<div class="startrow"><a class="btn" href="#go-' + k + '">' + (hasLog(r) ? "Continue workout" : "Start workout") + '</a><a class="btn ghost" href="#d-' + k + '">See whole workout</a></div>') +
         "</section>";
     }
     // this week
@@ -815,24 +838,22 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     if (!t) {
       html += '<div class="empty" style="margin-top:16px"><p>Nothing planned. Rest is when muscles grow. Want to train anyway? Pick a workout above.</p></div>';
     } else {
-      var moves = dayMoves(k), log = r.log || {};
-      html += '<div class="mvs">' + moves.map(function (s, i) {
-        var x = BY_SLUG[s], a = advice(x, k), w8 = weighted(x), st = isStatic(x);
-        var sets = log[s] || [], n = Math.max(3, sets.length), rows = "";
-        for (var j = 0; j < n; j++) {
-          var z = sets[j] || {};
-          rows += '<div class="set' + (w8 ? "" : " bw") + '"><span class="set-n">Set ' + (j + 1) + "</span>" +
-            (w8 ? '<label class="num"><input data-s="' + s + '" data-j="' + j + '" data-f="w" inputmode="decimal" aria-label="Set ' + (j + 1) + ' weight in kilos" placeholder="' + (a.w ? kg(a.w) : "–") + '" value="' + (z.w != null ? kg(z.w) : "") + '"><span>kg</span></label>' : "") +
-            '<label class="num"><input data-s="' + s + '" data-j="' + j + '" data-f="r" inputmode="numeric" aria-label="Set ' + (j + 1) + (st ? " seconds" : " reps") + '" placeholder="' + (st ? "30" : "12") + '" value="' + (z.r != null ? z.r : "") + '"><span>' + (st ? "sec" : "reps") + "</span></label></div>";
-        }
+      var moves = dayMoves(k);
+      if (moves.length) {
+        html += '<div class="startbox"><a class="btn wide" href="#go-' + k + '">' + (r.done ? "Go through it again" : hasLog(r) ? "Continue workout" : "Start workout") + "</a>" +
+          '<p class="hint">One move at a time, with the moving picture. Tap Next when you finish a move.</p></div>';
+      }
+      html += '<h2 class="h2" style="margin:24px 0 0">Whole workout</h2>' +
+        '<div class="mvs">' + moves.map(function (s, i) {
+        var x = BY_SLUG[s], a = advice(x, k);
         var alts = BY_GROUP[x.group].length > 1;
         return '<article class="mv">' +
-          '<div class="mv-top"><img src="' + img(s, 0) + '" alt="" loading="lazy"><div><a class="mv-name" href="#x-' + s + '">' + esc(x.name) + "</a>" +
+          '<div class="mv-top">' + thumbHtml(s) + '<div><a class="mv-name" href="#x-' + s + '">' + esc(x.name) + "</a>" +
           '<div class="mv-sub">' + dose(x) + " · " + esc(equipLabel(x.equipment)) + (fits(x, where) ? "" : " · not " + where) + "</div></div>" +
           '<div class="mv-btns">' + (alts ? '<button type="button" class="swap" data-swap="' + i + '" aria-label="Swap ' + esc(x.name) + ' for another move">Swap</button>' : "") +
           '<button type="button" class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(x.name) + '">' + ICON.x + "</button></div></div>" +
           '<p class="tip' + (a.warn ? " warn" : "") + '">' + esc(a.line) + "</p>" +
-          '<div class="sets">' + rows + "</div>" +
+          '<div class="sets">' + setRowsHtml(k, s) + "</div>" +
           '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button></article>';
       }).join("") + "</div>" +
       (moves.length ? "" : '<div class="empty" style="margin-top:12px"><p>No moves yet. Add one below.</p></div>') +
@@ -875,28 +896,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
         renderDay(k);
       });
     });
-    $$("[data-add]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        var s = b.getAttribute("data-add");
-        editRec(k, function (rr) {
-          rr.log = rr.log || {}; var arr = rr.log[s] = rr.log[s] || [];
-          while (arr.length < 3) arr.push({});
-          arr.push({});
-        });
-        renderDay(k);
-      });
-    });
-    $$("[data-f]").forEach(function (inp) {
-      inp.addEventListener("input", function () {
-        var s = inp.getAttribute("data-s"), j = +inp.getAttribute("data-j"), f = inp.getAttribute("data-f");
-        var v = parseFloat(inp.value.replace(",", ".")); v = isFinite(v) && v >= 0 ? v : null;
-        editRec(k, function (rr) {
-          rr.log = rr.log || {}; var arr = rr.log[s] = rr.log[s] || [];
-          while (arr.length <= j) arr.push({});
-          arr[j][f] = v;
-        });
-      });
-    });
+    bindLogInputs(k, function () { renderDay(k); });
     $$("[data-rm]").forEach(function (b) {
       b.addEventListener("click", function () {
         var i = +b.getAttribute("data-rm"), name = BY_SLUG[dayMoves(k)[i]].name;
@@ -1088,13 +1088,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
       '<a class="back" href="#m-' + g.id + '">' + ICON.back + esc(g.name) + "</a>" +
       '<div class="mhead"><h1 class="h1 mtitle">' + esc(x.name) + "</h1>" +
       '<button type="button" class="save" id="save" aria-pressed="' + on + '">' + ICON.mark(on) + "<span>" + (on ? "Saved" : "Save") + "</span></button></div>" +
-      '<figure class="player" id="player" data-frame="0"><div class="stage" id="stage">' +
-        '<img class="f0" src="' + img(slug, 0) + '" alt="' + esc(x.name) + ', start position">' +
-        '<img class="f1" src="' + img(slug, 1) + '" alt="' + esc(x.name) + ', end position">' +
-        '<span class="tag" id="tag">Start</span></div>' +
-        '<figcaption class="pctl"><button type="button" class="pbtn" id="play" aria-pressed="false">Play</button>' +
-        '<div class="seg" role="group" aria-label="Show position"><button type="button" data-fr="0" aria-pressed="true">Start</button><button type="button" data-fr="1" aria-pressed="false">End</button></div>' +
-        "</figcaption></figure>" +
+      playerHtml(x) +
       '<dl class="facts">' +
         "<div><dt>Equipment</dt><dd>" + esc(equipLabel(x.equipment)) + "</dd></div>" +
         "<div><dt>Level</dt><dd>" + levelHtml(x.level) + "</dd></div>" +
@@ -1244,6 +1238,119 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     });
   }
 
+  /* ---- shared pieces for logging and showing a move ---- */
+  // small picture that flips between start and end on its own (CSS only)
+  function thumbHtml(s) {
+    return '<span class="thumb"><img src="' + img(s, 0) + '" alt="" loading="lazy"><img class="t1" src="' + img(s, 1) + '" alt="" loading="lazy"></span>';
+  }
+  function playerHtml(x) {
+    return '<figure class="player" id="player" data-frame="0"><div class="stage" id="stage">' +
+      '<img class="f0" src="' + img(x.slug, 0) + '" alt="' + esc(x.name) + ', start position">' +
+      '<img class="f1" src="' + img(x.slug, 1) + '" alt="' + esc(x.name) + ', end position">' +
+      '<span class="tag" id="tag">Start</span></div>' +
+      '<figcaption class="pctl"><button type="button" class="pbtn" id="play" aria-pressed="false">Play</button>' +
+      '<div class="seg" role="group" aria-label="Show position"><button type="button" data-fr="0" aria-pressed="true">Start</button><button type="button" data-fr="1" aria-pressed="false">End</button></div>' +
+      '<a class="vidlink" href="' + ytUrl(x) + '" target="_blank" rel="noopener">See full video ↗</a>' +
+      "</figcaption></figure>";
+  }
+  // a full video lives on YouTube; this opens tutorials for the move
+  function ytUrl(x) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(x.name + " exercise tutorial"); }
+  function setRowsHtml(k, s) {
+    var x = BY_SLUG[s], a = advice(x, k), w8 = weighted(x), st = isStatic(x);
+    var sets = (((rec(k) || {}).log || {})[s]) || [], n = Math.max(3, sets.length), rows = "";
+    for (var j = 0; j < n; j++) {
+      var z = sets[j] || {};
+      rows += '<div class="set' + (w8 ? "" : " bw") + '"><span class="set-n">Set ' + (j + 1) + "</span>" +
+        (w8 ? '<label class="num"><input data-s="' + s + '" data-j="' + j + '" data-f="w" inputmode="decimal" aria-label="Set ' + (j + 1) + ' weight in kilos" placeholder="' + (a.w ? kg(a.w) : "–") + '" value="' + (z.w != null ? kg(z.w) : "") + '"><span>kg</span></label>' : "") +
+        '<label class="num"><input data-s="' + s + '" data-j="' + j + '" data-f="r" inputmode="numeric" aria-label="Set ' + (j + 1) + (st ? " seconds" : " reps") + '" placeholder="' + (st ? "30" : "12") + '" value="' + (z.r != null ? z.r : "") + '"><span>' + (st ? "sec" : "reps") + "</span></label></div>";
+    }
+    return rows;
+  }
+  function bindLogInputs(k, rerender) {
+    $$("[data-add]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var s = b.getAttribute("data-add");
+        editRec(k, function (rr) {
+          rr.log = rr.log || {}; var arr = rr.log[s] = rr.log[s] || [];
+          while (arr.length < 3) arr.push({});
+          arr.push({});
+        });
+        rerender();
+      });
+    });
+    $$("[data-f]").forEach(function (inp) {
+      inp.addEventListener("input", function () {
+        var s = inp.getAttribute("data-s"), j = +inp.getAttribute("data-j"), f = inp.getAttribute("data-f");
+        var v = parseFloat(inp.value.replace(",", ".")); v = isFinite(v) && v >= 0 ? v : null;
+        editRec(k, function (rr) {
+          rr.log = rr.log || {}; var arr = rr.log[s] = rr.log[s] || [];
+          while (arr.length <= j) arr.push({});
+          arr[j][f] = v;
+        });
+      });
+    });
+  }
+
+  /* ---- step-by-step workout: one move at a time ---- */
+  var goStep = {};
+  var wakeLock = null;
+  function keepAwake(on) {
+    if (on && !wakeLock && navigator.wakeLock && navigator.wakeLock.request) {
+      navigator.wakeLock.request("screen").then(function (l) { wakeLock = l; l.addEventListener("release", function () { wakeLock = null; }); }, function () {});
+    } else if (!on && wakeLock) { try { wakeLock.release(); } catch (e) {} wakeLock = null; }
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "visible" && /^#go-/.test(location.hash)) keepAwake(true);
+  });
+
+  function renderGo(k) {
+    var t = dayType(k), moves = dayMoves(k);
+    if (!t || !moves.length) { location.replace("#d-" + k); return; }
+    var i = goStep[k] != null ? goStep[k] : (lsGet("mm.step." + k) || 0);
+    i = Math.max(0, Math.min(i, moves.length - 1)); goStep[k] = i;
+    var s = moves[i], x = BY_SLUG[s], a = advice(x, k), last = i === moves.length - 1;
+    view.innerHTML =
+      '<div class="gohead"><a class="back" href="#d-' + k + '">' + ICON.back + "Whole workout</a>" +
+      '<span class="label">' + TYPES[t].name + "</span></div>" +
+      '<div class="progline"><span class="label">Move ' + (i + 1) + " of " + moves.length + '</span><span class="dots">' +
+        moves.map(function (_, j) { return '<i class="' + (j < i ? "past" : j === i ? "cur" : "") + '"></i>'; }).join("") + "</span></div>" +
+      '<h1 class="h1 mtitle" style="margin-top:6px">' + esc(x.name) + "</h1>" +
+      '<p class="mv-sub" style="margin:6px 0 0">' + dose(x) + (isStatic(x) ? "" : " reps") + " · " + esc(equipLabel(x.equipment)) + "</p>" +
+      playerHtml(x) +
+      '<p class="tip' + (a.warn ? " warn" : "") + '" style="margin-top:14px">' + esc(a.line) + "</p>" +
+      '<section class="block" style="margin-top:16px"><h2 class="h2">Your sets</h2><div class="sets">' + setRowsHtml(k, s) + "</div>" +
+      '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button></section>' +
+      '<details class="how"><summary>How to do it</summary><ol class="steps">' +
+        x.steps.map(function (st) { return "<li><span>" + esc(st) + "</span></li>"; }).join("") + "</ol></details>" +
+      '<div class="gonav"><button type="button" class="btn ghost" id="goprev"' + (i === 0 ? " disabled" : "") + ">Back</button>" +
+      '<button type="button" class="btn" id="gonext">' + (last ? "Finish workout" : "Next move") + "</button></div>";
+    setupPlayer();
+    bindLogInputs(k, function () { renderGo(k); });
+    keepAwake(true);
+    function go(n) { goStep[k] = n; lsSet("mm.step." + k, n); renderGo(k); window.scrollTo(0, 0); }
+    $("#goprev").addEventListener("click", function () { if (i > 0) go(i - 1); });
+    $("#gonext").addEventListener("click", function () {
+      if (!last) { go(i + 1); return; }
+      editRec(k, function (rr) { rr.done = true; });
+      goStep[k] = 0; lsDel("mm.step." + k);
+      location.hash = "fin-" + k;
+    });
+  }
+
+  function renderFinish(k) {
+    var t = dayType(k), r = rec(k) || {}, moves = dayMoves(k), sets = 0, kgTotal = 0;
+    moves.forEach(function (s) {
+      ((r.log || {})[s] || []).forEach(function (z) { if (z && z.r > 0) { sets++; if (z.w > 0 && !isStatic(BY_SLUG[s])) kgTotal += z.w * z.r; } });
+    });
+    view.innerHTML =
+      '<div class="finish"><span class="av big" aria-hidden="true">🎉</span><h1 class="h1">Workout done!</h1>' +
+      '<p class="lede">' + (t ? TYPES[t].name : "Workout") + " is marked green on your calendar.</p></div>" +
+      '<section class="stats" style="margin-top:18px"><div class="stat"><span class="label">Moves</span><b>' + moves.length + "</b></div>" +
+      '<div class="stat"><span class="label">Sets logged</span><b>' + sets + "</b></div></section>" +
+      (kgTotal ? '<p class="tip" style="margin-top:12px">You moved ' + Math.round(kgTotal).toLocaleString() + " kg in total today. Baddie behaviour.</p>" : "") +
+      '<div class="stack" style="margin-top:18px"><a class="btn wide" href="#">Back to Today</a><a class="btn ghost wide" href="#d-' + k + '">See your log</a></div>';
+  }
+
   /* ---- player: flips start/end photos like a GIF ---- */
   function stopPlayer() { if (timer) { clearInterval(timer); timer = null; } }
   function setupPlayer() {
@@ -1276,6 +1383,7 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
   }
   function route(keepScroll) {
     stopPlayer();
+    if (!/^#go-/.test(location.hash)) keepAwake(false);
     if (!DATA) return;
     var h = location.hash.slice(1), tab = "today";
     if (h === "calendar") { renderCalendar(); tab = "calendar"; }
@@ -1286,6 +1394,8 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
     else if (h.indexOf("x-") === 0 && BY_SLUG[h.slice(2)]) { renderMove(h.slice(2)); tab = "moves"; }
     else if (h === "me") { renderMe(); tab = "me"; }
     else if (h.indexOf("w-") === 0 && parseShare(h)) { renderShared(parseShare(h)); tab = "calendar"; }
+    else if (/^go-\d{4}-\d{2}-\d{2}$/.test(h)) { renderGo(h.slice(3)); tab = h.slice(3) === today() ? "today" : "calendar"; }
+    else if (/^fin-\d{4}-\d{2}-\d{2}$/.test(h)) { renderFinish(h.slice(4)); tab = "today"; }
     else renderToday();
     setTab(tab);
     if (!keepScroll) window.scrollTo(0, 0);
