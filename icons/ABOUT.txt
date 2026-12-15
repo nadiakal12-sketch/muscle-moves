@@ -1,0 +1,2 @@
+coach.png and biceps.png = Microsoft Fluent Emoji (3D): "Woman lifting weights" and "Flexed biceps".
+https://github.com/microsoft/fluentui-emoji - MIT License, free to use.

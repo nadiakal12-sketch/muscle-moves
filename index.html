@@ -17,6 +17,7 @@ body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[h
 </head>
 <body>
 <title>Muscle Moves</title>
+<meta name="claude:search" content="A pink phone workout app: pick a muscle, follow step-by-step workouts with moving exercise pictures, rest timer between sets, a weekly training calendar, step tracking, and daily calorie and protein goals with weekly recipes. Like a gym tracker or fitness planner with a cheering coach.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,7 +68,7 @@ button { font-family: var(--body); }
 .bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
 .barin { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-block: 10px; }
 .brand { display: inline-flex; align-items: center; gap: 8px; min-width: 0; font: 400 21px/1 var(--title); text-transform: uppercase; letter-spacing: .04em; color: var(--ink); text-decoration: none; white-space: nowrap; }
-.brand svg { width: 24px; height: 24px; color: var(--accent); flex: none; }
+.brand img { width: 26px; height: 26px; flex: none; }
 .sync { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--muted); white-space: nowrap; }
 .sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .sync[data-mode="cloud"] i { background: var(--ok); }
@@ -76,7 +77,7 @@ button { font-family: var(--body); }
 /* Bottom tab bar */
 .tabbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 6; background: var(--surface); border-top: 1px solid var(--line);
   padding-bottom: env(safe-area-inset-bottom, 0px); padding-left: max(8px, env(safe-area-inset-left, 0px)); padding-right: max(8px, env(safe-area-inset-right, 0px)); }
-.tabbar-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tabbar-in { max-width: 560px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
 .tb { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 0 7px; color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600; }
 .tb .ic { width: 24px; height: 24px; }
 .tb[aria-current="page"] { color: var(--accent); }
@@ -298,7 +299,51 @@ fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
 .coach { position: fixed; z-index: 7; right: max(10px, env(safe-area-inset-right, 0px)); bottom: calc(74px + env(safe-area-inset-bottom, 0px)); display: flex; align-items: flex-end; gap: 6px; pointer-events: none; }
 body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
 .coach-btn { pointer-events: auto; flex: none; width: 66px; height: 66px; padding: 0; border: 2px solid var(--accent); border-radius: 50%; background: var(--accent-soft); overflow: hidden; cursor: pointer; box-shadow: 0 4px 14px var(--press-shadow); }
-.coach-btn svg { display: block; width: 100%; height: 100%; transform: translateY(4px) scale(1.08); }
+.coach-btn img { display: block; width: 86%; height: 86%; margin: 7%; object-fit: contain; }
+
+/* Rest timer (sticks under the top bar) */
+.rest { border-top: 1px solid var(--line); background: var(--accent-soft); }
+.restin { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding-block: 6px; }
+.rest-l { display: grid; line-height: 1.05; }
+.rest-l b { font: 700 26px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--ink); }
+.rest-bar { height: 8px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+.rest-bar i { display: block; height: 100%; width: 0; background: var(--accent); border-radius: inherit; }
+.rest-btns { display: flex; gap: 4px; }
+.rest-btns button { min-height: 36px; padding: 0 9px; border: 0; border-radius: 999px; background: var(--surface); color: var(--ink); font: 600 13px var(--body); cursor: pointer; }
+.rest.done { background: var(--ok-soft); }
+.rest.done .rest-bar i { background: var(--ok); }
+.restctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+
+/* Steps + food goal cards on Today */
+.mini2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.stepcard { display: grid; gap: 10px; }
+.stepnum { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.stepnum b { font: 700 34px/1 var(--display); font-variant-numeric: tabular-nums; }
+.meter { height: 10px; border-radius: 999px; background: var(--chip); overflow: hidden; }
+.meter i { display: block; height: 100%; background: var(--ok); border-radius: inherit; }
+.how2 summary { cursor: pointer; font-weight: 600; color: var(--accent); }
+.how2 ol { margin: 8px 0 0; padding-left: 20px; display: grid; gap: 6px; }
+
+/* Food */
+.goals { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 640px) { .goals { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.goal { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.goal b { display: block; font: 700 30px/1 var(--display); font-variant-numeric: tabular-nums; margin-top: 4px; }
+.goal small { display: block; margin-top: 4px; color: var(--muted); font-size: 12px; }
+.goal.main { background: var(--accent-soft); border-color: transparent; }
+.disclaimer { margin: 12px 0 0; padding: 10px 12px; border-radius: 10px; background: var(--chip); font-size: 13px; color: var(--ink); line-height: 1.45; }
+.srcs { margin: 8px 0 0; padding-left: 18px; display: grid; gap: 4px; font-size: 13px; }
+.tips { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.tips li { padding: 10px 12px 10px 14px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); line-height: 1.45; }
+.recipe { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; }
+.recipe summary { list-style: none; cursor: pointer; display: grid; gap: 4px; padding: 14px; }
+.recipe summary::-webkit-details-marker { display: none; }
+.recipe .rn { font: 400 21px/1.1 var(--title); text-transform: uppercase; letter-spacing: .02em; }
+.recipe .rm2 { display: flex; flex-wrap: wrap; gap: 6px; }
+.recipe .rbody { padding: 0 14px 14px; display: grid; gap: 10px; }
+.recipe ul, .recipe ol { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.tag2 { display: inline-flex; align-items: center; min-height: 24px; padding: 0 9px; border-radius: 999px; background: var(--chip); font-size: 12px; font-weight: 600; color: var(--ink); }
+.tag2.p { background: var(--accent-soft); color: var(--accent); }
 .coach-btn.hop { animation: hop .6s ease-out; }
 @keyframes hop { 0% { transform: translateY(0); } 30% { transform: translateY(-10px) rotate(-6deg); } 60% { transform: translateY(0); } 80% { transform: translateY(-3px); } 100% { transform: translateY(0); } }
 .bubble { pointer-events: auto; position: relative; max-width: min(220px, calc(100vw - 110px)); margin-bottom: 34px; padding: 9px 30px 9px 12px; border-radius: 14px 14px 4px 14px; border: 2px solid var(--accent); background: var(--surface); color: var(--ink); font-weight: 600; font-size: 14px; line-height: 1.3; box-shadow: 0 4px 14px var(--press-shadow); }
@@ -327,10 +372,21 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
 <header class="bar">
   <div class="wrap barin">
     <a class="brand" href="#">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="12" r="2.5" fill="currentColor"/></svg>
+      <img src="icons/biceps.png" alt="" width="26" height="26">
       Muscle Moves
     </a>
     <span class="sync" id="sync" data-mode="connecting" role="status"><i></i><span id="sync-t">Loading…</span></span>
+  </div>
+  <div class="rest" id="rest" hidden>
+    <div class="wrap restin">
+      <span class="rest-l"><span class="label" id="rest-label">Rest</span><b id="rest-t">1:00</b></span>
+      <span class="rest-bar" aria-hidden="true"><i id="rest-p"></i></span>
+      <span class="rest-btns">
+        <button type="button" id="rest-pause">Pause</button>
+        <button type="button" id="rest-reset">Reset</button>
+        <button type="button" id="rest-skip">Skip</button>
+      </span>
+    </div>
   </div>
 </header>
 
@@ -343,6 +399,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     <a class="tb" id="tb-today" href="#"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Today</a>
     <a class="tb" id="tb-calendar" href="#calendar"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 10h17M8 3v4M16 3v4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Calendar</a>
     <a class="tb" id="tb-moves" href="#moves"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 10v4M6 7v10M18 7v10M21.5 10v4M6 12h12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>Moves</a>
+    <a class="tb" id="tb-food" href="#food"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M17 21V3c-2.5 1.5-3.5 4-3.5 7.5V13H17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Food</a>
     <a class="tb" id="tb-me" href="#me"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 21c1.4-4 4.4-6 8-6s6.6 2 8 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>Me</a>
   </div>
 </nav>
@@ -412,8 +469,6 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   var DEFAULT_WEEK = ["chest", null, "legs", null, "back", null, null];
   // shared workout links always open the public copy, which friends can reach
   var PUBLIC_URL = "https://nadiakal12-sketch.github.io/muscle-moves/";
-  // the cheering coach: an original anime-style mascot drawn for this app
-  var COACH_SVG = '<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M22 62 L10 40 L28 44 L20 20 L40 32 L42 8 L56 28 L66 6 L74 28 L90 10 L90 34 L110 26 L100 48 L112 60 L96 62 Z" fill="#E2569A" stroke="#2A1620" stroke-width="3" stroke-linejoin="round"/><path d="M48 96 L48 106 L72 106 L72 96 Z" fill="#F8D3C0" stroke="#2A1620" stroke-width="3"/><path d="M26 120 C28 106 40 102 60 102 C80 102 92 106 94 120 Z" fill="#22141B" stroke="#2A1620" stroke-width="3"/><path d="M50 103 L60 113 L70 103" fill="none" stroke="#E2569A" stroke-width="3" stroke-linecap="round"/><path d="M30 58 C30 84 42 100 60 100 C78 100 90 84 90 58 C90 44 78 36 60 36 C42 36 30 44 30 58 Z" fill="#FFE3D6" stroke="#2A1620" stroke-width="3"/><path d="M29 53 C29 40 42 31 60 31 C78 31 91 40 91 53 C80 46 40 46 29 53 Z" fill="#E2569A" stroke="#2A1620" stroke-width="3" stroke-linejoin="round"/><path d="M29 50 C40 44 80 44 91 50 L91 58 C80 52 40 52 29 58 Z" fill="#FFFFFF" stroke="#2A1620" stroke-width="3" stroke-linejoin="round"/><path d="M30 53 C42 47.5 78 47.5 90 53" fill="none" stroke="#E2569A" stroke-width="3"/><ellipse cx="47" cy="69" rx="6.5" ry="8" fill="#3A1D4D" stroke="#2A1620" stroke-width="2"/><circle cx="44.5" cy="66" r="2.6" fill="#fff"/><circle cx="49" cy="72.5" r="1.3" fill="#fff"/><path d="M38 59 L54 61" stroke="#2A1620" stroke-width="3" stroke-linecap="round"/><path d="M66 70 C69 65 77 65 80 70" fill="none" stroke="#2A1620" stroke-width="3.2" stroke-linecap="round"/><path d="M66 60 L82 58" stroke="#2A1620" stroke-width="3" stroke-linecap="round"/><ellipse cx="41" cy="80" rx="5" ry="2.6" fill="#FF8FB8" opacity=".7"/><ellipse cx="80" cy="80" rx="5" ry="2.6" fill="#FF8FB8" opacity=".7"/><path d="M52 82 C54 92 66 92 68 82 Z" fill="#7A1E3A" stroke="#2A1620" stroke-width="2.6" stroke-linejoin="round"/><path d="M53.5 83 L66.5 83 L65.5 85.5 L54.5 85.5 Z" fill="#fff"/><path d="M56 89.5 C58 87.5 62 87.5 64 89.5" fill="#FF8FB8"/><path d="M84 116 C90 108 95 100 99 91" fill="none" stroke="#2A1620" stroke-width="12" stroke-linecap="round"/><path d="M84 116 C90 108 95 100 99 91" fill="none" stroke="#FFE3D6" stroke-width="6.5" stroke-linecap="round"/><path d="M82 120 C84 112 86 108 90 104" fill="none" stroke="#2A1620" stroke-width="13" stroke-linecap="round"/><path d="M82 120 C84 112 86 108 90 104" fill="none" stroke="#22141B" stroke-width="8" stroke-linecap="round"/><rect x="89" y="70" width="22" height="21" rx="7" fill="#FFE3D6" stroke="#2A1620" stroke-width="3"/><path d="M95 70.5 V77 M100.5 70.5 V77 M106 70.5 V77" stroke="#2A1620" stroke-width="2" stroke-linecap="round"/><path d="M89.5 80 C93 79 97 81 98 85" fill="none" stroke="#2A1620" stroke-width="2.2" stroke-linecap="round"/><path d="M14 82 L16 88 L22 90 L16 92 L14 98 L12 92 L6 90 L12 88 Z" fill="#FFC83D" stroke="#2A1620" stroke-width="1.5" stroke-linejoin="round"/><path d="M110 46 L111.5 50 L115.5 51.5 L111.5 53 L110 57 L108.5 53 L104.5 51.5 L108.5 50 Z" fill="#FFC83D" stroke="#2A1620" stroke-width="1.3" stroke-linejoin="round"/></svg>';
   var AVATARS = ["💪", "🏋️‍♀️", "🔥", "👑", "💅", "🦋", "🐯", "🍑", "⚡", "🌸", "🦄", "🐱", "🍒", "🌟", "🥊", "🧘‍♀️"];
   var WD = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
   var WD_LONG = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
@@ -738,7 +793,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   }
   function credits() {
     return '<footer class="foot"><p>Moves and photos come from <a href="https://github.com/yuhonas/free-exercise-db" target="_blank" rel="noopener">free-exercise-db</a>, a free public-domain exercise collection.</p>' +
-      '<p>Title font: <a href="https://www.fontget.com/font/jujutsu-kaisen/" target="_blank" rel="noopener">Jujutsu Kaisen font from FontGet.com</a>. Anime avatars: <a href="https://github.com/TachibanaYoshino/AnimeGANv2" target="_blank" rel="noopener">AnimeGANv2</a> (non-commercial use).</p>' +
+      '<p>Title font: <a href="https://www.fontget.com/font/jujutsu-kaisen/" target="_blank" rel="noopener">Jujutsu Kaisen font from FontGet.com</a>. Anime avatars: <a href="https://github.com/TachibanaYoshino/AnimeGANv2" target="_blank" rel="noopener">AnimeGANv2</a> (non-commercial use). Coach and icon art: <a href="https://github.com/microsoft/fluentui-emoji" target="_blank" rel="noopener">Microsoft Fluent Emoji</a> (MIT).</p>' +
       "<p>Weights and reps are general starting points. Stop if something hurts, and ask a trainer or doctor if you're unsure.</p></footer>";
   }
   function weekStart(d) { return addDays(d, -wdi(d)); }
@@ -781,6 +836,11 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
           : '<div class="startrow"><a class="btn" href="#go-' + k + '">' + (hasLog(r) ? "Continue workout" : "Start workout") + '</a><a class="btn ghost" href="#d-' + k + '">See whole workout</a></div>') +
         "</section>";
     }
+    // steps and food goal
+    var gl = myGoals();
+    html += '<section class="block stack">' + stepsCard(k) +
+      '<a class="card savedlink" href="#food" style="margin:0"><span><span class="label">' + (gl ? "Food goal today" : "Food") + "</span><br><b>" +
+      (gl ? gl.kcal.toLocaleString() + " kcal · " + gl.protein + " g protein" : "Set your calorie and protein goals") + "</b></span>" + ICON.chev + "</a></section>";
     // this week
     var ws = weekStart(pkey(k)), planned = 0, done = 0, cells = "";
     for (var i = 0; i < 7; i++) {
@@ -801,6 +861,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     $$("[data-where]").forEach(function (b) {
       b.addEventListener("click", function () { setWhere(k, b.getAttribute("data-where")); renderToday(); });
     });
+    bindSteps(k, renderToday);
   }
 
   function setWhere(k, w) {
@@ -1257,6 +1318,13 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
           }).join("") + "</div></fieldset>" +
         '<fieldset class="field"><legend class="label">Your coach</legend><div class="opts"><label class="opt"><input type="checkbox" id="coach-on"' + (coachOn() ? " checked" : "") + "><span>Show my cheering coach</span></label></div>" +
           '<p class="hint">Your coach pops up on Today and during workouts. Tap them for a cheer.</p></fieldset>' +
+        '<fieldset class="field"><legend class="label">Rest between sets</legend><div class="opts">' + REST_CHOICES.map(function (sec) {
+            return '<label class="opt"><input type="radio" name="rest" value="' + sec + '"' + (restLen() === sec ? " checked" : "") + "><span>" + restLabel(sec) + "</span></label>";
+          }).join("") + "</div>" +
+          '<div class="addrow" style="margin-top:8px"><input class="in" id="rest-own" inputmode="numeric" placeholder="Or type seconds, like 75" value="' + (REST_CHOICES.indexOf(restLen()) === -1 ? restLen() : "") + '" aria-label="Your own rest time in seconds"><span></span></div>' +
+          '<div class="opts" style="margin-top:8px"><label class="opt"><input type="checkbox" id="rest-auto"' + (restAuto() ? " checked" : "") + "><span>Start the timer by itself after each set</span></label></div></fieldset>" +
+        '<div class="field"><label class="label" for="step-goal">Daily step goal</label><input class="in" id="step-goal" inputmode="numeric" value="' + stepGoal() + '">' +
+          '<p class="hint">A big 2022 study linked about 8,000–10,000 steps a day (6,000–8,000 if you\'re 60 or older) with better long-term health.</p></div>' +
         '<div class="field"><label class="label" for="pf-name">Name</label><input class="in" id="pf-name" autocomplete="given-name" maxlength="40" value="' + esc(p.name || "") + '"></div>' +
         '<div class="two">' +
           '<div class="field"><label class="label" for="pf-h">Height (cm)</label><input class="in" id="pf-h" inputmode="numeric" placeholder="170" value="' + (p.height || "") + '"></div>' +
@@ -1301,6 +1369,21 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
       $("#avclear").hidden = !a;
       if ($("#animebox")) $("#animebox").hidden = !(a && a.t === "i");
     }
+    $$('input[name="rest"]').forEach(function (r) {
+      r.addEventListener("change", function () { saveMe({ rest: +r.value }); $("#rest-own").value = ""; toast("Rest time: " + restLabel(+r.value)); });
+    });
+    $("#rest-own").addEventListener("change", function () {
+      var v = parseInt(this.value, 10);
+      if (!this.value.trim()) return;
+      if (!(v >= 10 && v <= 600)) { toast("Pick between 10 and 600 seconds."); return; }
+      saveMe({ rest: v }); $$('input[name="rest"]').forEach(function (r) { r.checked = false; }); toast("Rest time: " + restLabel(v));
+    });
+    $("#rest-auto").addEventListener("change", function () { saveMe({ restAuto: this.checked }); });
+    $("#step-goal").addEventListener("change", function () {
+      var v = parseInt(this.value.replace(/[^\d]/g, ""), 10);
+      if (!(v >= 1000 && v <= 50000)) { toast("Pick a step goal between 1,000 and 50,000."); return; }
+      saveMe({ stepGoal: v }); toast("Step goal: " + v.toLocaleString());
+    });
     $("#coach-on").addEventListener("change", function () {
       lsSet("mm.coach", this.checked ? "on" : "off");
       toast(this.checked ? "Your coach is back!" : "Coach hidden.");
@@ -1404,7 +1487,11 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
       });
     });
     $$('[data-f="r"]').forEach(function (inp) {
-      inp.addEventListener("change", function () { if (parseFloat(inp.value) > 0) cheer(pick(SET_CHEERS)); });
+      inp.addEventListener("change", function () {
+        if (!(parseFloat(inp.value) > 0)) return;
+        if (restAuto()) restStart();
+        cheer(pick(SET_CHEERS));
+      });
     });
     $$("[data-f]").forEach(function (inp) {
       inp.addEventListener("input", function () {
@@ -1447,13 +1534,16 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
       playerHtml(x) +
       '<p class="tip' + (a.warn ? " warn" : "") + '" style="margin-top:14px">' + esc(a.line) + "</p>" +
       '<section class="block" style="margin-top:16px"><h2 class="h2">Your sets</h2><div class="sets">' + setRowsHtml(k, s) + "</div>" +
-      '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button></section>' +
+      '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button>' +
+      '<div class="restctl"><button type="button" class="btn ghost" id="reststart">Start rest · ' + mmss(restLen()) + "</button>" +
+      '<span class="hint">' + (restAuto() ? "Starts by itself after you type your reps." : "Tap after each set.") + ' <a href="#me">Change</a></span></div></section>' +
       '<details class="how"><summary>How to do it</summary><ol class="steps">' +
         x.steps.map(function (st) { return "<li><span>" + esc(st) + "</span></li>"; }).join("") + "</ol></details>" +
       '<div class="gonav"><button type="button" class="btn ghost" id="goprev"' + (i === 0 ? " disabled" : "") + ">Back</button>" +
       '<button type="button" class="btn" id="gonext">' + (last ? "Finish workout" : "Next move") + "</button></div>";
     setupPlayer();
     bindLogInputs(k, function () { renderGo(k); });
+    $("#reststart").addEventListener("click", function () { restStart(); });
     keepAwake(true);
     function go(n) { goStep[k] = n; lsSet("mm.step." + k, n); renderGo(k); window.scrollTo(0, 0); coachFor("go-" + k); }
     $("#goprev").addEventListener("click", function () { if (i > 0) go(i - 1); });
@@ -1502,6 +1592,255 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     }
   }
 
+  /* ================= rest timer between sets ================= */
+
+  var REST_CHOICES = [30, 45, 60, 90, 120, 180];
+  function restLen() { var v = +meDoc().rest; return v >= 10 && v <= 600 ? v : 60; }
+  function restAuto() { return meDoc().restAuto !== false; }
+  function mmss(sec) { sec = Math.ceil(sec); return Math.floor(sec / 60) + ":" + pad(sec % 60); }
+  function restLabel(sec) { return sec < 60 ? sec + " s" : sec % 60 ? Math.floor(sec / 60) + " min " + (sec % 60) + " s" : sec / 60 + " min"; }
+  var Rest = { len: 60, left: 0, end: 0, running: false, tick: null, hideT: null };
+  var audioCtx = null;
+  function unlockAudio() {
+    try {
+      if (!audioCtx) { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+    } catch (e) {}
+  }
+  document.addEventListener("pointerdown", unlockAudio, { passive: true });
+  function beep() {
+    if (!audioCtx) return;
+    try {
+      [0, 0.22, 0.44].forEach(function (t, i) {
+        var o = audioCtx.createOscillator(), g = audioCtx.createGain(), at = audioCtx.currentTime + t;
+        o.frequency.value = i === 2 ? 1320 : 880; o.type = "sine";
+        g.gain.setValueAtTime(0.0001, at); g.gain.exponentialRampToValueAtTime(0.35, at + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, at + 0.18);
+        o.connect(g); g.connect(audioCtx.destination); o.start(at); o.stop(at + 0.2);
+      });
+    } catch (e) {}
+  }
+  function restDraw() {
+    var box = $("#rest");
+    $("#rest-t").textContent = mmss(Rest.left);
+    $("#rest-p").style.width = Math.min(100, (1 - Rest.left / Rest.len) * 100) + "%";
+    $("#rest-pause").textContent = Rest.running ? "Pause" : "Resume";
+    box.classList.toggle("done", Rest.left <= 0);
+    $("#rest-label").textContent = Rest.left <= 0 ? "Go!" : "Rest";
+  }
+  function restLoop() {
+    clearInterval(Rest.tick);
+    Rest.tick = setInterval(function () {
+      if (!Rest.running) return;
+      Rest.left = Math.max(0, (Rest.end - Date.now()) / 1000);
+      if (Rest.left <= 0) restDone(); else restDraw();
+    }, 250);
+  }
+  function restStart(sec) {
+    clearTimeout(Rest.hideT);
+    Rest.len = sec || restLen(); Rest.left = Rest.len; Rest.end = Date.now() + Rest.len * 1000; Rest.running = true;
+    $("#rest").hidden = false; restDraw(); restLoop(); unlockAudio();
+  }
+  function restStop() { Rest.running = false; clearInterval(Rest.tick); clearTimeout(Rest.hideT); $("#rest").hidden = true; }
+  function restDone() {
+    Rest.running = false; Rest.left = 0; clearInterval(Rest.tick); restDraw();
+    beep(); if (navigator.vibrate) { try { navigator.vibrate([200, 100, 200]); } catch (e) {} }
+    cheer("Rest's over. Next set!");
+    Rest.hideT = setTimeout(function () { $("#rest").hidden = true; }, 4000);
+  }
+  $("#rest-pause").addEventListener("click", function () {
+    if (Rest.left <= 0) { restStart(Rest.len); return; }
+    if (Rest.running) { Rest.left = Math.max(0, (Rest.end - Date.now()) / 1000); Rest.running = false; }
+    else { Rest.end = Date.now() + Rest.left * 1000; Rest.running = true; restLoop(); }
+    restDraw();
+  });
+  $("#rest-reset").addEventListener("click", function () {
+    clearTimeout(Rest.hideT); Rest.left = Rest.len; Rest.running = false; restDraw();
+  });
+  $("#rest-skip").addEventListener("click", restStop);
+
+  /* ================= steps (typed, or pasted from an Apple Health shortcut) ================= */
+
+  function stepGoal() { var v = +meDoc().stepGoal; return v >= 1000 && v <= 50000 ? v : 8000; }
+  function stepsOn(k) { var r = rec(k); return r && r.steps > 0 ? r.steps : 0; }
+  function saveSteps(k, n) {
+    n = Math.round(n);
+    if (!(n >= 0 && n <= 200000)) { toast("That doesn't look like a step count."); return false; }
+    var id = monthId(k), m = clone(Store.get(id)) || {}, r;
+    m.days = m.days || {}; r = m.days[k.slice(8)] || {};
+    r.steps = n; m.days[k.slice(8)] = r; Store.put(id, m);
+    return true;
+  }
+  function stepsFromText(t) {
+    var m = String(t || "").replace(/[\s,.'’](?=\d{3}\b)/g, "").match(/\d+(\.\d+)?/);
+    return m ? parseFloat(m[0]) : NaN;
+  }
+  function stepsCard(k) {
+    var n = stepsOn(k), goal = stepGoal(), pct = Math.min(100, n / goal * 100);
+    return '<section class="card stepcard" id="stepcard"><span class="label">Steps today</span>' +
+      '<div class="stepnum"><b>' + n.toLocaleString() + '</b><span class="muted">of ' + goal.toLocaleString() + (n >= goal ? " · goal reached!" : "") + "</span></div>" +
+      '<div class="meter" aria-hidden="true"><i style="width:' + pct + '%"></i></div>' +
+      '<div class="btnrow"><button type="button" class="btn ghost" id="steps-paste">Paste from Health</button><button type="button" class="linkbtn" id="steps-type">Type it in</button></div>' +
+      '<div class="addrow" id="steps-edit" hidden><input class="in" id="steps-in" inputmode="numeric" placeholder="6500" aria-label="Steps today"><button type="button" class="btn" id="steps-save">Save</button></div>' +
+      '<details class="how2"><summary>How to bring in steps from Apple Health</summary>' +
+        '<p class="hint" style="margin:8px 0 0">Web apps can\'t read Apple Health directly. A free iPhone Shortcut copies today\'s steps for you in one tap:</p><ol class="small">' +
+        "<li>Open the <b>Shortcuts</b> app and tap <b>+</b>.</li>" +
+        "<li>Add <b>Find Health Samples</b>. Set Type to <b>Steps</b> and Start Date to <b>Today</b>.</li>" +
+        "<li>Add <b>Calculate Statistics</b> and pick <b>Sum</b>.</li>" +
+        "<li>Add <b>Copy to Clipboard</b>. Name it \"Copy my steps\".</li>" +
+        "<li>Run it (the first time, tap <b>Allow</b> for Steps). Then tap <b>Paste from Health</b> here.</li></ol></details>" +
+      "</section>";
+  }
+  function bindSteps(k, rerender) {
+    var ed = $("#steps-edit"), inp = $("#steps-in");
+    function done(n) { if (saveSteps(k, n)) { toast(Math.round(n).toLocaleString() + " steps saved."); rerender(); } }
+    $("#steps-type").addEventListener("click", function () { ed.hidden = false; inp.focus(); });
+    $("#steps-save").addEventListener("click", function () { var n = stepsFromText(inp.value); if (isFinite(n)) done(n); else toast("Type a number, like 6500."); });
+    $("#steps-paste").addEventListener("click", function () {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        navigator.clipboard.readText().then(function (t) {
+          var n = stepsFromText(t);
+          if (isFinite(n)) done(n); else { ed.hidden = false; inp.focus(); toast("No step number found. Run the shortcut first, or type it."); }
+        }, function () { ed.hidden = false; inp.focus(); toast("Tap the box and paste your steps."); });
+      } else { ed.hidden = false; inp.focus(); toast("Tap the box and paste your steps."); }
+    });
+  }
+
+  /* ================= food goals + weekly tips and recipes ================= */
+
+  var DIETS = [{ id: "omnivore", name: "Omnivore" }, { id: "vegetarian", name: "Vegetarian" }, { id: "vegan", name: "Vegan" }];
+  var FGOALS = [
+    { id: "muscle", name: "Build muscle", adj: 0.10, pro: 1.8, why: "a small surplus (about +10%) and 1.8 g protein per kg" },
+    { id: "lose", name: "Lose fat", adj: -0.20, pro: 2.0, why: "a deficit of about 20% and 2.0 g protein per kg to keep muscle" },
+    { id: "keep", name: "Stay the same", adj: 0, pro: 1.6, why: "your maintenance calories and 1.6 g protein per kg" }
+  ];
+  var ACTS = [
+    { id: "low", name: "Mostly sitting", f: 1.2 }, { id: "light", name: "Light: 1–3 workouts a week", f: 1.375 },
+    { id: "mod", name: "Moderate: 3–5 workouts a week", f: 1.55 }, { id: "high", name: "Very active: 6–7 days a week", f: 1.725 }
+  ];
+  var FOOD = null;
+  function food() { return meDoc().food || {}; }
+  function byId(list, id) { for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i]; return list[0]; }
+  function defaultAct() { var d = (prof() && prof().days) || 3; return d <= 2 ? "light" : d <= 5 ? "mod" : "high"; }
+  // Mifflin-St Jeor resting calories x activity, then adjusted for the goal
+  function foodCalc() {
+    var p = prof() || {}, f = food();
+    if (!p.weight || !p.height || !f.age || !f.sex) return null;
+    var bmr = 10 * p.weight + 6.25 * p.height - 5 * f.age + (f.sex === "m" ? 5 : -161);
+    var tdee = bmr * byId(ACTS, f.act || defaultAct()).f, g = byId(FGOALS, f.goal || "muscle");
+    var kcal = tdee * (1 + g.adj);
+    if (g.id === "lose") kcal = Math.max(kcal, bmr, f.sex === "m" ? 1500 : 1200);
+    kcal = Math.round(kcal / 50) * 50;
+    var protein = Math.round(p.weight * g.pro / 5) * 5;
+    return { bmr: Math.round(bmr), tdee: Math.round(tdee), kcal: kcal, protein: protein, goal: g };
+  }
+  function myGoals() {
+    var c = foodCalc(), f = food();
+    if (!c && !(f.myKcal > 0)) return null;
+    var kcal = f.myKcal > 0 ? f.myKcal : c.kcal, protein = f.myPro > 0 ? f.myPro : (c ? c.protein : 0);
+    var fat = Math.round(kcal * 0.27 / 9), carbs = Math.max(0, Math.round((kcal - protein * 4 - fat * 9) / 4));
+    return { kcal: kcal, protein: protein, fat: fat, carbs: carbs, calc: c, own: f.myKcal > 0 || f.myPro > 0 };
+  }
+  function isoWeek(d) {
+    var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())), day = t.getUTCDay() || 7;
+    t.setUTCDate(t.getUTCDate() + 4 - day);
+    var y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1));
+    return t.getUTCFullYear() * 100 + Math.ceil(((t - y0) / 86400000 + 1) / 7);
+  }
+  function seeded(list, seed) {
+    var a = list.slice(), s = seed % 2147483647 || 1;
+    for (var i = a.length - 1; i > 0; i--) { s = s * 16807 % 2147483647; var j = s % (i + 1); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  // vegan recipes suit everyone, vegetarian ones suit vegetarians and omnivores
+  function dietOk(r, diet) { return diet === "omnivore" || r.diet === "vegan" || (diet === "vegetarian" && r.diet === "vegetarian"); }
+  function weekPicks(diet) {
+    var wk = isoWeek(new Date()), rs = seeded(FOOD.recipes.filter(function (r) { return dietOk(r, diet); }), wk * 7 + diet.length);
+    var first = rs.filter(function (r) { return r.meal !== "main"; })[0], mains = rs.filter(function (r) { return r.meal === "main"; });
+    if (diet === "omnivore") mains = mains.filter(function (r) { return r.diet === "omnivore"; }).slice(0, 1).concat(mains.filter(function (r) { return r.diet !== "omnivore"; }).slice(0, 1));
+    var recipes = [first].concat(mains.slice(0, 2)).filter(Boolean);
+    var own = seeded(FOOD.tips.filter(function (t) { return t.diet === diet; }), wk + 3);
+    var all = seeded(FOOD.tips.filter(function (t) { return t.diet === "all"; }), wk + 11);
+    return { recipes: recipes, tips: own.slice(0, 1).concat(all.slice(0, 2)) };
+  }
+  function loadFood(then) {
+    if (FOOD) { then(); return; }
+    fetch("food.json").then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (d) { FOOD = d; then(); })
+      .catch(function () { view.innerHTML = '<div class="intro"><h1 class="h1">Food</h1></div><div class="empty"><p>The recipes didn\'t load. Check your internet connection, then reload.</p></div>'; });
+  }
+
+  function renderFood() {
+    if (!FOOD) { view.innerHTML = '<div class="intro"><h1 class="h1">Food</h1><p class="lede">Loading…</p></div>'; loadFood(renderFood); return; }
+    var p = prof() || {}, f = food(), c = foodCalc(), g = myGoals(), diet = f.diet || "omnivore", wkPick = weekPicks(diet);
+    var monday = weekStart(new Date());
+    function radios(name, opts, cur) {
+      return opts.map(function (o) { return '<label class="opt"><input type="radio" name="' + name + '" value="' + o.id + '"' + (cur === o.id ? " checked" : "") + "><span>" + o.name + "</span></label>"; }).join("");
+    }
+    var needs = !p.weight || !p.height ? "Add your height and weight in Me first." : (!f.age || !f.sex ? "Add your age and body type below." : "");
+    var html =
+      '<div class="intro"><h1 class="h1">Food</h1><p class="lede">Daily calorie and protein goals for you, plus new tips and recipes every Monday.</p></div>' +
+      '<section><h2 class="h2">Your daily goals</h2>' +
+      (g ? '<div class="goals">' +
+          '<div class="goal main"><span class="label">Calories</span><b>' + g.kcal.toLocaleString() + "</b><small>" + (f.myKcal > 0 ? "your own number" : "kcal a day") + "</small></div>" +
+          '<div class="goal main"><span class="label">Protein</span><b>' + g.protein + " g</b><small>" + (f.myPro > 0 ? "your own number" : "about " + (Math.round(g.protein / Math.max(1, p.weight || 1) * 10) / 10) + " g per kg") + "</small></div>" +
+          '<div class="goal"><span class="label">Carbs</span><b>' + g.carbs + ' g</b><small>the rest of your calories</small></div>' +
+          '<div class="goal"><span class="label">Fat</span><b>' + g.fat + ' g</b><small>about 27% of calories</small></div></div>'
+        : '<div class="empty"><p>' + esc(needs) + "</p>" + (!p.weight || !p.height ? '<a class="chip on" href="#me">Go to Me</a>' : "") + "</div>") +
+      '<p class="disclaimer"><b>These are estimates, not rules.</b> Real needs change with how active you are, your goals, your body and your health. Watch your weight trend for 2–3 weeks and adjust. For medical conditions, pregnancy or eating-disorder history, check with a doctor or dietitian.</p>' +
+      "</section>" +
+      '<section class="block"><h2 class="h2">About you</h2><form class="form" id="ff" novalidate>' +
+        '<fieldset class="field"><legend class="label">How you eat</legend><div class="opts">' + radios("diet", DIETS, diet) + "</div></fieldset>" +
+        '<fieldset class="field"><legend class="label">Your goal</legend><div class="opts">' + radios("goal", FGOALS, f.goal || "muscle") + "</div></fieldset>" +
+        '<div class="field"><label class="label" for="f-act">How active you are</label><select class="sel" id="f-act">' +
+          ACTS.map(function (a) { return '<option value="' + a.id + '"' + ((f.act || defaultAct()) === a.id ? " selected" : "") + ">" + a.name + "</option>"; }).join("") + "</select></div>" +
+        '<div class="two"><div class="field"><label class="label" for="f-age">Age</label><input class="in" id="f-age" inputmode="numeric" placeholder="28" value="' + (f.age || "") + '"></div>' +
+          '<div class="field"><label class="label" for="f-sex">Body (for the formula)</label><select class="sel" id="f-sex"><option value="">Pick one</option>' +
+          '<option value="f"' + (f.sex === "f" ? " selected" : "") + '>Female</option><option value="m"' + (f.sex === "m" ? " selected" : "") + ">Male</option></select></div></div>" +
+        '<p class="hint">Height ' + (p.height ? p.height + " cm" : "not set") + " and weight " + (p.weight ? p.weight + " kg" : "not set") + ' come from <a href="#me">Me</a>.</p>' +
+        (c ? '<p class="hint">Suggested for you: <b>' + c.kcal.toLocaleString() + " kcal</b> and <b>" + c.protein + " g protein</b>, based on " + c.goal.why + ".</p>" : "") +
+        '<div class="two"><div class="field"><label class="label" for="f-kcal">My own calories (optional)</label><input class="in" id="f-kcal" inputmode="numeric" placeholder="' + (c ? c.kcal : "2000") + '" value="' + (f.myKcal || "") + '"></div>' +
+          '<div class="field"><label class="label" for="f-pro">My own protein, g (optional)</label><input class="in" id="f-pro" inputmode="numeric" placeholder="' + (c ? c.protein : "100") + '" value="' + (f.myPro || "") + '"></div></div>' +
+        '<p class="hint">Leave these empty to follow the suggestion. Fill them in to use your own goals instead.</p>' +
+        '<p class="err" id="ff-err" hidden></p>' +
+        '<div class="btnrow"><button type="button" class="btn" id="ff-save">Save</button></div>' +
+      "</form>" +
+      '<details class="how2" style="margin-top:14px"><summary>How these numbers are worked out</summary>' +
+        '<p class="small" style="margin:8px 0 0;max-width:65ch">Resting calories use the <b>Mifflin-St Jeor</b> formula, the most accurate common formula in a large review. That is multiplied by your activity level, then adjusted for your goal. Protein follows sports-nutrition research: 1.4–2.0 g per kg a day suits most people who train, and gains in muscle level off around 1.6 g per kg. Fat is set near 27% of calories, and carbs fill the rest.</p>' +
+        '<ul class="srcs">' +
+          '<li><a href="https://pubmed.ncbi.nlm.nih.gov/28642676/" target="_blank" rel="noopener">Jäger et al. 2017, ISSN position stand: protein and exercise</a></li>' +
+          '<li><a href="https://pubmed.ncbi.nlm.nih.gov/28698222/" target="_blank" rel="noopener">Morton et al. 2018, protein and muscle gains meta-analysis</a></li>' +
+          '<li><a href="https://pure.psu.edu/en/publications/comparison-of-predictive-equations-for-resting-metabolic-rate-in-/" target="_blank" rel="noopener">Frankenfield et al. 2005, review of resting-calorie formulas</a></li>' +
+          '<li><a href="https://www.nhs.uk/Better-health/lose-weight/" target="_blank" rel="noopener">NHS: lose weight steadily, about 0.5–1 kg a week</a></li>' +
+        "</ul></details></section>" +
+      '<section class="block"><h2 class="h2">This week</h2><p class="lede" style="margin:-4px 0 12px">Week of ' + monday.getDate() + " " + MONTHS[monday.getMonth()] + " · " + byId(DIETS, diet).name + " · new picks every Monday</p>" +
+        '<ul class="tips">' + wkPick.tips.map(function (t) { return "<li>" + esc(t.t) + "</li>"; }).join("") + "</ul>" +
+        '<div class="stack" style="margin-top:14px">' + wkPick.recipes.map(function (r) {
+          return '<details class="recipe"><summary><span class="label">' + (r.meal === "main" ? "Lunch or dinner" : r.meal === "breakfast" ? "Breakfast" : "Snack") + "</span>" +
+            '<span class="rn">' + esc(r.name) + '</span><span class="rm2"><span class="tag2 p">' + r.protein + ' g protein</span><span class="tag2">' + r.kcal + ' kcal</span><span class="tag2">' + r.mins + " min</span>" +
+            '<span class="tag2">serves ' + r.serves + '</span><span class="tag2">' + cap(r.diet) + "</span></span></summary>" +
+            '<div class="rbody"><p class="hint" style="margin:0">Per serving, roughly. Tap to close.</p><div><p class="label" style="margin:0 0 6px">You need</p><ul>' + r.ing.map(function (i) { return "<li>" + esc(i) + "</li>"; }).join("") + "</ul></div>" +
+            '<div><p class="label" style="margin:0 0 6px">Steps</p><ol>' + r.steps.map(function (st) { return "<li>" + esc(st) + "</li>"; }).join("") + "</ol></div></div></details>";
+        }).join("") + "</div></section>" + credits();
+    view.innerHTML = html;
+
+    $$('input[name="diet"]').forEach(function (r) {
+      r.addEventListener("change", function () { var nf = clone(food()); nf.diet = r.value; saveMe({ food: nf }); renderFood(); });
+    });
+    $("#ff-save").addEventListener("click", function () {
+      var err = $("#ff-err"), age = parseInt($("#f-age").value, 10), kc = parseInt($("#f-kcal").value, 10), pr = parseInt($("#f-pro").value, 10), problem = "";
+      if ($("#f-age").value.trim() && !(age >= 13 && age <= 100)) problem = "Age should be between 13 and 100.";
+      else if ($("#f-kcal").value.trim() && !(kc >= 1000 && kc <= 6000)) problem = "Calories should be between 1,000 and 6,000.";
+      else if ($("#f-pro").value.trim() && !(pr >= 20 && pr <= 400)) problem = "Protein should be between 20 and 400 g.";
+      if (problem) { err.textContent = problem; err.hidden = false; return; }
+      var g2 = $('input[name="goal"]:checked'), d2 = $('input[name="diet"]:checked');
+      saveMe({ food: {
+        diet: d2 ? d2.value : diet, goal: g2 ? g2.value : "muscle", act: $("#f-act").value, age: isFinite(age) ? age : null,
+        sex: $("#f-sex").value || null, myKcal: isFinite(kc) ? kc : null, myPro: isFinite(pr) ? pr : null
+      } });
+      toast("Food goals saved."); renderFood(); window.scrollTo(0, 0);
+    });
+  }
+
   /* ================= cheering coach ================= */
 
   var CHEERS = [
@@ -1544,7 +1883,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
       cheer(i === 0 ? "First move! Warm up and take it easy." : i === n - 1 ? "Last move! Finish strong!" : i === Math.floor(n / 2) ? "Halfway there. Don't stop now!" : pick(CHEERS));
     }
   }
-  $("#coach-btn").innerHTML = COACH_SVG;
+  $("#coach-btn").innerHTML = '<img src="icons/coach.png" alt="" width="58" height="58">';
   $("#coach-btn").addEventListener("click", function () { cheer(pick(CHEERS)); });
   $("#coach-x").addEventListener("click", function () {
     lsSet("mm.coach", "off"); $("#coach").hidden = true;
@@ -1554,7 +1893,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   /* ================= routing ================= */
 
   function setTab(tab) {
-    ["today", "calendar", "moves", "me"].forEach(function (t) {
+    ["today", "calendar", "moves", "food", "me"].forEach(function (t) {
       $("#tb-" + t).setAttribute("aria-current", t === tab ? "page" : "false");
     });
   }
@@ -1570,6 +1909,12 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     else if (h.indexOf("m-") === 0 && BY_GROUP[h.slice(2)]) { renderGroup(h.slice(2)); tab = "moves"; }
     else if (h.indexOf("x-") === 0 && BY_SLUG[h.slice(2)]) { renderMove(h.slice(2)); tab = "moves"; }
     else if (h === "me") { renderMe(); tab = "me"; }
+    else if (h === "food") { renderFood(); tab = "food"; }
+    else if (/^steps-\d{1,6}$/.test(h)) {
+      // an Apple Health shortcut can open the app with #steps-1234
+      if (saveSteps(today(), +h.slice(6))) toast((+h.slice(6)).toLocaleString() + " steps saved.");
+      location.replace("#"); return;
+    }
     else if (h.indexOf("w-") === 0 && parseShare(h)) { renderShared(parseShare(h)); tab = "calendar"; }
     else if (/^go-\d{4}-\d{2}-\d{2}$/.test(h)) { renderGo(h.slice(3)); tab = h.slice(3) === today() ? "today" : "calendar"; }
     else if (/^fin-\d{4}-\d{2}-\d{2}$/.test(h)) { renderFinish(h.slice(4)); tab = "today"; }
