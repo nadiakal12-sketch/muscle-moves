@@ -32,7 +32,7 @@ body{margin:0;font:14px system-ui,-apple-system,sans-serif}img{max-width:100%}[h
   --ok: #1E8A4C; --ok-ink: #FFFFFF; --ok-soft: #E1F3E8;
   --stage: #1A1D21; --on-stage: #FFFFFF; --tag-bg: rgba(0,0,0,.58); --press-shadow: rgba(0,0,0,.14);
   --t-chest: #D63F47; --t-back: #2C64D8; --t-legs: #E2AC00; --t-shoulders: #2A9A5E; --t-arms: #8255D8;
-  --t-abs: #E0721F; --t-glutes: #C43A8B; --t-full: #46525F; --t-on: #FFFFFF; --t-on-dark: #241B00;
+  --t-abs: #E0721F; --t-glutes: #C43A8B; --t-full: #46525F; --t-custom: #14928A; --t-on: #FFFFFF; --t-on-dark: #241B00;
   --display: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --title: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   --body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -349,6 +349,16 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
 .bubble-x { position: absolute; top: 2px; right: 4px; width: 24px; height: 24px; border: 0; background: none; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .coach-btn.hop { animation: none; } }
 
+/* Your own moves */
+.thumb.own { display: grid; place-items: center; background: var(--t-custom); color: #fff; font: 400 26px/1 var(--title); }
+.thumb.own.big { width: 64px; height: 64px; border-radius: 14px; font-size: 34px; }
+.owncard { display: flex; align-items: center; gap: 14px; margin-top: 16px; padding: 16px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.owncard p { margin: 0; color: var(--muted); }
+.ownopen { display: block; margin-top: 8px; font-size: 15px; }
+.ownform { display: grid; gap: 14px; margin-top: 10px; }
+.ownlist { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.ownlist li { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+
 /* Avatar */
 .hello { display: flex; align-items: center; gap: 14px; }
 .hello > div { min-width: 0; }
@@ -438,7 +448,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   };
   var EQUIP = {
     "body only": "No equipment", dumbbell: "Dumbbells", barbell: "Barbell", kettlebells: "Kettlebell",
-    bands: "Band", cable: "Cable machine", machine: "Machine", "exercise ball": "Exercise ball", other: "Other"
+    bands: "Band", cable: "Cable machine", machine: "Machine", "exercise ball": "Exercise ball", other: "Other", own: "Your own move"
   };
   var GYM_GEAR = ["barbell", "machine", "cable", "dumbbell", "kettlebells"];
   var HOME_KIT = [
@@ -453,9 +463,10 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     arms:      { name: "Arms & shoulders", short: "Arms", parts: [["biceps", 2], ["triceps", 2], ["shoulders", 2]] },
     abs:       { name: "Abs day",      short: "Abs",    parts: [["abs", 4]] },
     glutes:    { name: "Glute day",    short: "Glutes", parts: [["glutes", 3], ["hamstrings", 2]] },
-    full:      { name: "Full body",    short: "Full",   parts: [["quads", 1], ["chest", 1], ["back", 1], ["hamstrings", 1], ["shoulders", 1], ["abs", 1]] }
+    full:      { name: "Full body",    short: "Full",   parts: [["quads", 1], ["chest", 1], ["back", 1], ["hamstrings", 1], ["shoulders", 1], ["abs", 1]] },
+    custom:    { name: "My own workout", short: "Own",  parts: [] }
   };
-  var TYPE_ORDER = ["chest", "back", "legs", "shoulders", "arms", "abs", "glutes", "full"];
+  var TYPE_ORDER = ["chest", "back", "legs", "shoulders", "arms", "abs", "glutes", "full", "custom"];
   var FOCUS = [
     { id: "chest", name: "Chest", groups: ["chest"] }, { id: "back", name: "Back", groups: ["back"] },
     { id: "shoulders", name: "Shoulders", groups: ["shoulders"] }, { id: "arms", name: "Arms", groups: ["biceps", "triceps"] },
@@ -605,10 +616,32 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   function img(slug, f) { return "img/" + slug + "-" + f + ".jpg"; }
   function fitsHome(x) { return kit().indexOf(x.equipment) !== -1; }
   function isGym(x) { return GYM_GEAR.indexOf(x.equipment) !== -1; }
-  function fits(x, where) { return where === "home" ? fitsHome(x) : isGym(x); }
+  function fits(x, where) { return x.custom ? true : where === "home" ? fitsHome(x) : isGym(x); }
   function isStatic(x) { return x.force === "static"; }
   function weighted(x) { return ["db", "bb", "kb", "mc"].indexOf(x.load.k) !== -1; }
-  function dose(x) { return isStatic(x) ? "3 × 20–40 s" : "3 × 10–12"; }
+  function dose(x) { return x.custom ? ownKind(x.kind).name : isStatic(x) ? "3 × 20–40 s" : "3 × 10–12"; }
+
+  /* ---- your own moves: anything you did that isn't in the list ---- */
+  var OWN_KINDS = [
+    { id: "weights", name: "Weight × reps", w: "kg", r: "reps", base: 3 },
+    { id: "reps", name: "Reps only", w: null, r: "reps", base: 3 },
+    { id: "time", name: "Time", w: null, r: "min", base: 1 },
+    { id: "cardio", name: "Distance + time", w: "km", r: "min", base: 1 }
+  ];
+  function ownKind(id) { return byId(OWN_KINDS, id); }
+  function ownLib() { return (meDoc().custom || []).filter(function (c) { return c && c.id && c.name; }); }
+  function ownToMove(c) {
+    return { slug: c.id, name: c.name, custom: true, kind: c.kind, group: "custom", equipment: "own", level: "",
+      force: null, mechanic: null, steps: [], primary: [], secondary: [], load: { k: "own", f: 0 } };
+  }
+  // own moves stay registered even after they're removed from the list, so old logs still show
+  function registerOwn() { ownLib().forEach(function (c) { BY_SLUG[c.id] = ownToMove(c); }); }
+  function logW(x) { return x.custom ? !!ownKind(x.kind).w : weighted(x); }
+  function baseSets(x) { return x.custom ? ownKind(x.kind).base : 3; }
+  function ownSetsText(x, sets) {
+    var k = ownKind(x.kind);
+    return sets.map(function (z) { return (k.w && z.w > 0 ? kg(z.w) + " " + k.w + (k.r === "min" ? " in " : " × ") : "") + z.r + (k.r === "reps" ? "" : " " + k.r); }).join(", ");
+  }
 
   function savedList() {
     var s = (meDoc().saved || []).slice(), legacy = lsGet("mm.saved") || [];
@@ -755,6 +788,9 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   // what weight to use, and why: last logged workout wins, then a starting guess from body weight
   function advice(x, before) {
     var last = lastLog(x.slug, before || "9999-12-31"), st = isStatic(x);
+    if (x.custom) {
+      return { w: null, line: last ? "Last time: " + ownSetsText(x, last.sets) + ". Try to beat it." : "Your own move. Log what you did below." };
+    }
     if (weighted(x)) {
       if (last) {
         var ws = last.sets.filter(function (s) { return s.w > 0; });
@@ -828,7 +864,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
         '<h2 class="tname">' + TYPES[t].name + "</h2>" +
         '<ol class="mini">' + moves.map(function (s) {
           var x = BY_SLUG[s], a = advice(x, k);
-          return '<li><a href="#x-' + s + '">' + esc(x.name) + "</a><span>" + dose(x) + (a.w ? " · " + kg(a.w) + " kg" : "") + "</span></li>";
+          return "<li>" + (x.custom ? "<b>" + esc(x.name) + "</b>" : '<a href="#x-' + s + '">' + esc(x.name) + "</a>") + "<span>" + dose(x) + (a.w ? " · " + kg(a.w) + " kg" : "") + "</span></li>";
         }).join("") + "</ol>" +
         (r && r.done
           ? '<p class="donebadge">' + ICON.check + "Done today. Nice work!</p>" + '<a class="btn ghost" href="#d-' + k + '">See your log</a>'
@@ -908,6 +944,29 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     });
   }
 
+  function addUiHtml(moves, where) {
+    var own = ownLib().filter(function (c) { return !c.hidden; });
+    return '<div class="addmv"><label class="label" for="addsel">Add a move</label><div class="addrow"><select class="sel" id="addsel"><option value="">Pick a move…</option>' +
+      (own.length ? '<optgroup label="Your own moves">' + own.map(function (c) {
+        return '<option value="' + c.id + '"' + (moves.indexOf(c.id) !== -1 ? " disabled" : "") + ">" + esc(c.name) + "</option>";
+      }).join("") + "</optgroup>" : "") +
+      GROUPS.map(function (g) {
+        return '<optgroup label="' + esc(g.name) + '">' + BY_GROUP[g.id].map(function (x) {
+          return '<option value="' + x.slug + '"' + (moves.indexOf(x.slug) !== -1 ? " disabled" : "") + ">" + esc(x.name) + (doable(x, where) ? "" : " (" + esc(equipLabel(x.equipment)) + ")") + "</option>";
+        }).join("") + "</optgroup>";
+      }).join("") +
+      '</select><button type="button" class="btn ghost" id="addbtn">Add</button></div>' +
+      '<button type="button" class="linkbtn ownopen" id="ownopen">+ Add something that\'s not on the list</button>' +
+      '<div class="card ownform" id="ownform" hidden>' +
+        '<div class="field"><label class="label" for="own-name">What did you do?</label><input class="in" id="own-name" maxlength="40" autocomplete="off" placeholder="Like: Zumba, hip thrust machine, a run"></div>' +
+        '<fieldset class="field"><legend class="label">How do you want to log it?</legend><div class="opts">' + OWN_KINDS.map(function (o, i) {
+          return '<label class="opt"><input type="radio" name="ownkind" value="' + o.id + '"' + (i === 0 ? " checked" : "") + "><span>" + o.name + "</span></label>";
+        }).join("") + "</div>" +
+        '<p class="hint">Weight × reps: like a machine at the gym. Reps only: like jumping jacks. Time: like yoga or a class. Distance + time: like a run or a bike ride.</p></fieldset>' +
+        '<div class="btnrow" style="align-items:center"><button type="button" class="btn" id="ownadd">Add it</button><button type="button" class="linkbtn" id="ownclose">Cancel</button></div>' +
+      "</div></div>";
+  }
+
   function renderDay(k) {
     var t = dayType(k), r = rec(k) || {}, where = dayWhere(k), isToday = k === today();
     var d = pkey(k); calMonth = new Date(d.getFullYear(), d.getMonth(), 1);
@@ -918,7 +977,8 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
       '<option value="">Rest</option>' + TYPE_ORDER.map(function (x) { return '<option value="' + x + '"' + (t === x ? " selected" : "") + ">" + TYPES[x].name + "</option>"; }).join("") +
       "</select>" + (t ? whereSeg(where, "data-dwhere") : "") + "</div>";
     if (!t) {
-      html += '<div class="empty" style="margin-top:16px"><p>Nothing planned. Rest is when muscles grow. Want to train anyway? Pick a workout above.</p></div>';
+      html += '<div class="empty" style="margin-top:16px"><p>Nothing planned. Rest is when muscles grow. Did a workout anyway? Pick one above, or add what you did below.</p></div>' +
+        addUiHtml([], where);
     } else {
       var moves = dayMoves(k);
       if (moves.length) {
@@ -928,9 +988,9 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
       html += '<h2 class="h2" style="margin:24px 0 0">Whole workout</h2>' +
         '<div class="mvs">' + moves.map(function (s, i) {
         var x = BY_SLUG[s], a = advice(x, k);
-        var alts = BY_GROUP[x.group].length > 1;
+        var alts = !x.custom && BY_GROUP[x.group] && BY_GROUP[x.group].length > 1;
         return '<article class="mv">' +
-          '<div class="mv-top">' + thumbHtml(s) + '<div><a class="mv-name" href="#x-' + s + '">' + esc(x.name) + "</a>" +
+          '<div class="mv-top">' + thumbHtml(s) + "<div>" + (x.custom ? '<span class="mv-name">' + esc(x.name) + "</span>" : '<a class="mv-name" href="#x-' + s + '">' + esc(x.name) + "</a>") +
           '<div class="mv-sub">' + dose(x) + " · " + esc(equipLabel(x.equipment)) + (fits(x, where) ? "" : " · not " + where) + "</div></div>" +
           '<div class="mv-btns">' + (alts ? '<button type="button" class="swap" data-swap="' + i + '" aria-label="Swap ' + esc(x.name) + ' for another move">Swap</button>' : "") +
           '<button type="button" class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(x.name) + '">' + ICON.x + "</button></div></div>" +
@@ -939,13 +999,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
           '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button></article>';
       }).join("") + "</div>" +
       (moves.length ? "" : '<div class="empty" style="margin-top:12px"><p>No moves yet. Add one below.</p></div>') +
-      '<div class="addmv"><label class="label" for="addsel">Add a move</label><div class="addrow"><select class="sel" id="addsel"><option value="">Pick a move…</option>' +
-        GROUPS.map(function (g) {
-          return '<optgroup label="' + esc(g.name) + '">' + BY_GROUP[g.id].map(function (x) {
-            return '<option value="' + x.slug + '"' + (moves.indexOf(x.slug) !== -1 ? " disabled" : "") + ">" + esc(x.name) + (doable(x, where) ? "" : " (" + esc(equipLabel(x.equipment)) + ")") + "</option>";
-          }).join("") + "</optgroup>";
-        }).join("") +
-      '</select><button type="button" class="btn ghost" id="addbtn">Add</button></div></div>' +
+      addUiHtml(moves, where) +
       (moves.length ? '<section class="block"><button type="button" class="btn ghost wide" id="share">Send this workout to a friend</button>' +
         '<div class="sharebox" id="sharebox" hidden><label class="label" for="shareurl">Copy this link and send it</label><input class="in" id="shareurl" readonly></div></section>' : "") +
       '<section class="block"><label class="label" for="note">Notes</label><textarea class="ta" id="note" placeholder="How did it feel?" style="margin-top:6px">' + esc(r.note || "") + "</textarea></section>" +
@@ -990,8 +1044,28 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     if (addbtn) addbtn.addEventListener("click", function () {
       var v = $("#addsel").value;
       if (!v) { toast("Pick a move first."); return; }
-      editRec(k, function (rr) { if (rr.moves.indexOf(v) === -1) rr.moves.push(v); });
-      renderDay(k, true); toast(BY_SLUG[v].name + " added.");
+      addToDay(v);
+    });
+    function addToDay(id) {
+      editRec(k, function (rr) {
+        if (!rr.type) rr.type = "custom";
+        if (!Array.isArray(rr.moves)) rr.moves = [];
+        if (rr.moves.indexOf(id) === -1) rr.moves.push(id);
+      });
+      renderDay(k); toast(BY_SLUG[id].name + " added.");
+    }
+    var ownopen = $("#ownopen"), ownform = $("#ownform");
+    ownopen.addEventListener("click", function () { ownform.hidden = false; ownopen.hidden = true; $("#own-name").focus(); });
+    $("#ownclose").addEventListener("click", function () { ownform.hidden = true; ownopen.hidden = false; });
+    $("#ownadd").addEventListener("click", function () {
+      var name = $("#own-name").value.trim().replace(/\s+/g, " ").slice(0, 40);
+      if (!name) { toast("Type what you did first."); $("#own-name").focus(); return; }
+      var kEl = $('input[name="ownkind"]:checked'), kind = kEl ? kEl.value : "weights", lib = clone(ownLib());
+      var c = lib.filter(function (o) { return o.name.toLowerCase() === name.toLowerCase() && o.kind === kind; })[0];
+      if (!c) { c = { id: "c-" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: name, kind: kind }; lib.push(c); saveMe({ custom: lib }); }
+      else if (c.hidden) { delete c.hidden; saveMe({ custom: lib }); }
+      registerOwn();
+      addToDay(c.id);
     });
     var sh = $("#share");
     if (sh) sh.addEventListener("click", function () { shareWorkout(t, where, dayMoves(k)); });
@@ -1120,6 +1194,10 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     return moves.length ? { type: m[1], where: m[2] === "h" ? "home" : "gym", moves: moves } : null;
   }
   function shareWorkout(type, where, moves) {
+    var listed = moves.filter(function (s) { return !BY_SLUG[s].custom; });
+    if (!listed.length) { toast("Only moves from the app's list can be sent. Your own moves stay with you."); return; }
+    if (listed.length < moves.length) toast("Your own moves aren't included in the link.");
+    moves = listed;
     var url = PUBLIC_URL + "#" + shareCode(type, where, moves);
     var box = $("#sharebox"), inp = $("#shareurl");
     function showBox() { if (box) { box.hidden = false; inp.value = url; inp.focus(); inp.select(); } }
@@ -1355,12 +1433,27 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
         return '<div><p class="label" style="margin:0 0 8px">For your ' + f.name.toLowerCase() + ' · <a href="#m-' + f.groups[0] + '">see all</a></p><div class="list">' + xs.map(function (x) { return rowHtml(x, false); }).join("") + "</div></div>";
       }).join("") + "</div></section>";
     }
+    var ownAll = ownLib().filter(function (c) { return !c.hidden; });
+    if (ownAll.length) {
+      html += '<section class="block"><h2 class="h2">Your own moves</h2><p class="lede" style="margin:-4px 0 12px">Moves you added that aren\'t in the list. Removing one keeps your old logs.</p><ul class="ownlist">' +
+        ownAll.map(function (c) {
+          return '<li><span><b>' + esc(c.name) + '</b> <span class="muted small">· ' + ownKind(c.kind).name + '</span></span><button type="button" class="linkbtn" data-ownrm="' + c.id + '">Remove</button></li>';
+        }).join("") + "</ul></section>";
+    }
     html += '<section class="block"><h2 class="h2">Your data</h2><p class="muted" style="margin:0;max-width:60ch">' +
       (Store.mode === "cloud"
         ? "Your details and workouts are saved to your own Claude account. Only you can see them, on any device where you're signed in."
         : "Your details and workouts are saved on this phone only. Nobody else can see them. If you clear your browser data, they're gone.") +
       "</p></section>" + credits();
     view.innerHTML = html;
+
+    $$("[data-ownrm]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var id = b.getAttribute("data-ownrm"), lib = clone(ownLib());
+        lib.forEach(function (o) { if (o.id === id) o.hidden = true; });
+        saveMe({ custom: lib }); toast("Removed from your list."); renderMe();
+      });
+    });
 
     function refreshAvatar() {
       var el = $(".av.big"); if (el) el.outerHTML = avatarHtml(true);
@@ -1448,6 +1541,8 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   /* ---- shared pieces for logging and showing a move ---- */
   // small picture that flips between start and end on its own (CSS only)
   function thumbHtml(s) {
+    var x = BY_SLUG[s];
+    if (x && x.custom) return '<span class="thumb own" aria-hidden="true">' + esc(x.name.charAt(0).toUpperCase()) + "</span>";
     return '<span class="thumb"><img src="' + img(s, 0) + '" alt="" loading="lazy"><img class="t1" src="' + img(s, 1) + '" alt="" loading="lazy"></span>';
   }
   function playerHtml(x) {
@@ -1464,7 +1559,17 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   function ytUrl(x) { return "https://www.youtube.com/results?search_query=" + encodeURIComponent(x.name + " exercise tutorial"); }
   function setRowsHtml(k, s) {
     var x = BY_SLUG[s], a = advice(x, k), w8 = weighted(x), st = isStatic(x);
-    var sets = (((rec(k) || {}).log || {})[s]) || [], n = Math.max(3, sets.length), rows = "";
+    var sets = (((rec(k) || {}).log || {})[s]) || [], n = Math.max(baseSets(x), sets.length), rows = "";
+    if (x.custom) {
+      var ok = ownKind(x.kind), one = ok.base === 1, nr = ok.r === "reps" ? "" : ' data-norest="1"';
+      for (var q = 0; q < n; q++) {
+        var zz = sets[q] || {}, lab = one ? (n > 1 ? "Go " + (q + 1) : "Done") : "Set " + (q + 1);
+        rows += '<div class="set' + (ok.w ? "" : " bw") + '"><span class="set-n">' + lab + "</span>" +
+          (ok.w ? '<label class="num"><input data-s="' + s + '" data-j="' + q + '" data-f="w" inputmode="decimal" aria-label="' + lab + " " + ok.w + '" placeholder="–" value="' + (zz.w != null ? kg(zz.w) : "") + '"><span>' + ok.w + "</span></label>" : "") +
+          '<label class="num"><input data-s="' + s + '" data-j="' + q + '" data-f="r"' + nr + ' inputmode="numeric" aria-label="' + lab + " " + ok.r + '" placeholder="' + (ok.r === "reps" ? "12" : "20") + '" value="' + (zz.r != null ? zz.r : "") + '"><span>' + ok.r + "</span></label></div>";
+      }
+      return rows;
+    }
     for (var j = 0; j < n; j++) {
       var z = sets[j] || {};
       rows += '<div class="set' + (w8 ? "" : " bw") + '"><span class="set-n">Set ' + (j + 1) + "</span>" +
@@ -1476,10 +1581,10 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   function bindLogInputs(k, rerender) {
     $$("[data-add]").forEach(function (b) {
       b.addEventListener("click", function () {
-        var s = b.getAttribute("data-add");
+        var s = b.getAttribute("data-add"), base = baseSets(BY_SLUG[s]);
         editRec(k, function (rr) {
           rr.log = rr.log || {}; var arr = rr.log[s] = rr.log[s] || [];
-          while (arr.length < 3) arr.push({});
+          while (arr.length < base) arr.push({});
           arr.push({});
         });
         rerender();
@@ -1488,7 +1593,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
     $$('[data-f="r"]').forEach(function (inp) {
       inp.addEventListener("change", function () {
         if (!(parseFloat(inp.value) > 0)) return;
-        if (restAuto()) restStart();
+        if (restAuto() && !inp.hasAttribute("data-norest")) restStart();
         cheer(pick(SET_CHEERS));
       });
     });
@@ -1529,8 +1634,8 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
       '<div class="progline"><span class="label">Move ' + (i + 1) + " of " + moves.length + '</span><span class="dots">' +
         moves.map(function (_, j) { return '<i class="' + (j < i ? "past" : j === i ? "cur" : "") + '"></i>'; }).join("") + "</span></div>" +
       '<h1 class="h1 mtitle" style="margin-top:6px">' + esc(x.name) + "</h1>" +
-      '<p class="mv-sub" style="margin:6px 0 0">' + dose(x) + (isStatic(x) ? "" : " reps") + " · " + esc(equipLabel(x.equipment)) + "</p>" +
-      playerHtml(x) +
+      '<p class="mv-sub" style="margin:6px 0 0">' + dose(x) + (x.custom || isStatic(x) ? "" : " reps") + " · " + esc(equipLabel(x.equipment)) + "</p>" +
+      (x.custom ? '<div class="owncard"><span class="thumb own big" aria-hidden="true">' + esc(x.name.charAt(0).toUpperCase()) + '</span><p>Your own move. Log what you did below, then tap Next.</p></div>' : playerHtml(x)) +
       '<p class="tip' + (a.warn ? " warn" : "") + '" style="margin-top:14px">' + esc(a.line) + "</p>" +
       '<section class="block" style="margin-top:16px"><h2 class="h2">Your sets</h2><div class="sets">' + setRowsHtml(k, s) + "</div>" +
       '<button type="button" class="smallbtn" data-add="' + s + '">+ Add set</button>' +
@@ -1540,7 +1645,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
         x.steps.map(function (st) { return "<li><span>" + esc(st) + "</span></li>"; }).join("") + "</ol></details>" +
       '<div class="gonav"><button type="button" class="btn ghost" id="goprev"' + (i === 0 ? " disabled" : "") + ">Back</button>" +
       '<button type="button" class="btn" id="gonext">' + (last ? "Finish workout" : "Next move") + "</button></div>";
-    setupPlayer();
+    if (!x.custom) setupPlayer();
     bindLogInputs(k, function () { renderGo(k); });
     $("#reststart").addEventListener("click", function () { restStart(); });
     keepAwake(true);
@@ -1557,7 +1662,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   function renderFinish(k) {
     var t = dayType(k), r = rec(k) || {}, moves = dayMoves(k), sets = 0, kgTotal = 0;
     moves.forEach(function (s) {
-      ((r.log || {})[s] || []).forEach(function (z) { if (z && z.r > 0) { sets++; if (z.w > 0 && !isStatic(BY_SLUG[s])) kgTotal += z.w * z.r; } });
+      ((r.log || {})[s] || []).forEach(function (z) { if (z && z.r > 0) { sets++; if (z.w > 0 && logW(BY_SLUG[s]) && !isStatic(BY_SLUG[s])) kgTotal += z.w * z.r; } });
     });
     view.innerHTML =
       '<div class="finish"><span class="av big" aria-hidden="true">🎉</span><h1 class="h1">Workout done!</h1>' +
@@ -1898,6 +2003,7 @@ body.in-go .coach { bottom: calc(146px + env(safe-area-inset-bottom, 0px)); }
   }
   function route(keepScroll) {
     stopPlayer();
+    registerOwn();
     if (!/^#go-/.test(location.hash)) keepAwake(false);
     if (!DATA) return;
     var h = location.hash.slice(1), tab = "today";
